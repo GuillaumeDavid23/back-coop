@@ -15,6 +15,7 @@
     <script type="module" src="/js/csrf-protection.js"></script>
 </head>
 <body>
+{% include 'sites/_test_mode_banner.html.twig' with {site_code: 'seminaire_ia'} %}
 
     {# Volet latéral : même navigation que le site de référence, sans la
        rubrique "Activité" (activités détente supprimées pour cet événement). #}

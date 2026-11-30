@@ -76,7 +76,7 @@ final class RegistrationCancellationService
     private function createCreditNote(Registration $registration, Invoice $invoice, string $reason): CreditNote
     {
         $site = $registration->getSite();
-        $numbering = $this->numbering->nextCreditNoteNumber($site);
+        $numbering = $this->numbering->nextCreditNoteNumber($site, $registration->isTest());
 
         $creditNote = new CreditNote();
         $creditNote->setSite($site)

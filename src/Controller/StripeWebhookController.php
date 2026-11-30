@@ -6,6 +6,7 @@ use App\Entity\PaymentStatus;
 use App\Repository\PaymentRepository;
 use App\Repository\SiteRepository;
 use App\Service\Stripe\PaymentSynchronizer;
+use App\Service\Stripe\StripeInstance;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Stripe\Event;
@@ -32,6 +33,12 @@ final class StripeWebhookController
         private readonly PaymentSynchronizer $synchronizer,
         #[Autowire(env: 'STRIPE_WEBHOOK_SECRET')]
         private readonly string $webhookSecret,
+        // Destination du compte Stripe de test (mode test des sites), qui
+        // signe avec son propre secret. Facultatif : vide, seul le compte réel
+        // est accepté.
+        #[Autowire(env: 'default::STRIPE_TEST_WEBHOOK_SECRET')]
+        private readonly ?string $testWebhookSecret,
+        private readonly StripeInstance $instance,
         #[Autowire(service: 'monolog.logger.payment')]
         private readonly LoggerInterface $logger,
     ) {
@@ -50,7 +57,7 @@ final class StripeWebhookController
         ]);
 
         try {
-            $event = Webhook::constructEvent($payload, $signature, $this->webhookSecret);
+            $event = $this->constructEvent($payload, $signature);
         } catch (\UnexpectedValueException|\Stripe\Exception\SignatureVerificationException $e) {
             // Signature invalide : soit une mauvaise config STRIPE_WEBHOOK_SECRET,
             // soit une tentative malveillante - dans les deux cas ça mérite un warning.
@@ -100,6 +107,20 @@ final class StripeWebhookController
         return new JsonResponse(['received' => true]);
     }
 
+    /** Signature du compte réel, sinon de la destination du compte de test. */
+    private function constructEvent(string $payload, string $signature): Event
+    {
+        try {
+            return Webhook::constructEvent($payload, $signature, $this->webhookSecret);
+        } catch (\Stripe\Exception\SignatureVerificationException $e) {
+            if (null === $this->testWebhookSecret || '' === $this->testWebhookSecret) {
+                throw $e;
+            }
+
+            return Webhook::constructEvent($payload, $signature, $this->testWebhookSecret);
+        }
+    }
+
     /**
      * Le compte Stripe est partagé avec d'autres back-offices : chaque
      * destination reçoit tous les événements du compte, et Stripe ne sait
@@ -123,7 +144,14 @@ final class StripeWebhookController
         $session = $event->data->object;
         $siteCode = $session->metadata['site_code'] ?? null;
 
-        if (is_string($siteCode) && $this->sites->findByCode($siteCode) !== null) {
+        // Session posée par une autre installation sur le même compte (la
+        // préproduction partage le compte de test) : ses identifiants
+        // d'inscription n'ont rien à voir avec ceux d'ici. Les sessions créées
+        // avant l'ajout de cette metadata n'en ont pas et restent acceptées.
+        $instance = $session->metadata['instance'] ?? null;
+        $sameInstance = !\is_string($instance) || $instance === $this->instance->id();
+
+        if (is_string($siteCode) && $this->sites->findByCode($siteCode) !== null && $sameInstance) {
             return false;
         }
 
@@ -132,6 +160,7 @@ final class StripeWebhookController
             'event_type' => $event->type,
             'stripe_checkout_session_id' => $session->id,
             'site_code' => $siteCode,
+            'instance' => $instance,
         ]);
 
         return true;

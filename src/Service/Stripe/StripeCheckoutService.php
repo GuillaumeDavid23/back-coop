@@ -9,17 +9,42 @@ use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
+/**
+ * Deux comptes Stripe : le compte réel (STRIPE_SECRET_KEY) et, pour les
+ * inscriptions faites en mode test (Registration::isTest), le compte de test
+ * (STRIPE_TEST_SECRET_KEY). Le choix suit l'inscription et non l'état actuel du
+ * site, pour qu'une inscription de test reste relue sur le bon compte même
+ * après la sortie du mode test.
+ */
 final class StripeCheckoutService
 {
-    private StripeClient $client;
+    private ?StripeClient $liveClient = null;
+    private ?StripeClient $testClient = null;
 
     public function __construct(
         #[Autowire(env: 'STRIPE_SECRET_KEY')]
-        string $secretKey,
+        private readonly string $secretKey,
+        #[Autowire(env: 'default::STRIPE_TEST_SECRET_KEY')]
+        private readonly ?string $testSecretKey,
+        private readonly StripeInstance $instance,
         #[Autowire(service: 'monolog.logger.payment')]
         private readonly LoggerInterface $logger,
     ) {
-        $this->client = new StripeClient($secretKey);
+    }
+
+    private function client(bool $test): StripeClient
+    {
+        if (!$test) {
+            return $this->liveClient ??= new StripeClient($this->secretKey);
+        }
+
+        if (null === $this->testSecretKey || '' === $this->testSecretKey) {
+            $this->logger->error('stripe.test_key_missing');
+
+            throw new \LogicException('Mode test : STRIPE_TEST_SECRET_KEY n\'est pas configurée sur ce serveur.');
+        }
+
+        return $this->testClient ??= new StripeClient($this->testSecretKey);
     }
 
     public function createCheckoutSession(Registration $registration, string $successUrl, string $cancelUrl): Session
@@ -34,6 +59,7 @@ final class StripeCheckoutService
             'registration_id' => $registration->getId(),
             'fare_code' => $registration->getFareCode(),
             'amount_cents' => $amountInCents,
+            'test' => $registration->isTest(),
         ];
 
         $this->logger->info('stripe.checkout.create.start', $context);
@@ -56,6 +82,11 @@ final class StripeCheckoutService
                 'site_id' => (string) $site->getId(),
                 'site_code' => $site->getCode(),
                 'registration_id' => (string) $registration->getId(),
+                // Instance qui a créé la session : le compte de test est
+                // partagé avec la préproduction, dont les identifiants
+                // d'inscription recoupent ceux d'ici (voir StripeWebhookController).
+                'instance' => $this->instance->id(),
+                'test' => $registration->isTest() ? '1' : '0',
             ],
         ];
 
@@ -67,7 +98,7 @@ final class StripeCheckoutService
         }
 
         try {
-            $session = $this->client->checkout->sessions->create($payload);
+            $session = $this->client($registration->isTest())->checkout->sessions->create($payload);
         } catch (ApiErrorException $e) {
             $this->logger->error('stripe.checkout.create.failed', $context + [
                 'exception' => $e->getMessage(),
@@ -89,10 +120,10 @@ final class StripeCheckoutService
      * bouton "Rafraîchir le paiement" du BO quand un webhook s'est perdu
      * (voir PaymentSynchronizer).
      */
-    public function retrieveCheckoutSession(string $sessionId): Session
+    public function retrieveCheckoutSession(string $sessionId, bool $test = false): Session
     {
         try {
-            return $this->client->checkout->sessions->retrieve($sessionId);
+            return $this->client($test)->checkout->sessions->retrieve($sessionId);
         } catch (ApiErrorException $e) {
             $this->logger->error('stripe.checkout.retrieve.failed', [
                 'stripe_checkout_session_id' => $sessionId,

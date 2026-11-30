@@ -67,7 +67,7 @@ final class GenerateInvoicePdfMessageHandler
         $taxAmount = bcsub($registration->getAmountInclTax(), $registration->getAmountExclTax(), 2);
         $billingDataSnapshot = $participant?->getBillingData() ?? array_fill_keys(['name', 'company', 'address', 'postalCode', 'city', 'email'], null);
 
-        $numbering = $this->numbering->nextInvoiceNumber($site);
+        $numbering = $this->numbering->nextInvoiceNumber($site, $registration->isTest());
 
         $invoice = new Invoice();
         $invoice->setSite($site)

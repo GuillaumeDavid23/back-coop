@@ -80,6 +80,8 @@ final class DashboardController extends AbstractDashboardController
             ->leftJoin('r.participants', 'p')->addSelect('p')
             ->andWhere('r.site = :site')->setParameter('site', $site)
             ->andWhere('r.status = :confirmed')->setParameter('confirmed', RegistrationStatus::CONFIRMED)
+            // Inscriptions du mode test : jamais dans la liste de présence.
+            ->andWhere('r.test = false')
             ->orderBy('r.createdAt', 'DESC')
             ->getQuery()
             ->getResult();

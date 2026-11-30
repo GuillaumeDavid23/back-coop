@@ -180,6 +180,13 @@ final class RegistrationConfirmationMailer
         $contact = $overrides['contact'] ?? self::DEFAULT_CONTACT;
         $cc = $overrides['cc'] ?? self::CC;
         $bcc = $overrides['bcc'] ?? self::BCC;
+        // Inscription de test : le mail ne part qu'à l'adresse saisie. Les copies
+        // visent l'organisation, et surtout la boîte de capture de la
+        // comptabilité, qui enregistrerait la facture de test comme une vraie.
+        if ($registration->isTest()) {
+            $cc = [];
+            $bcc = [];
+        }
         $signaturePath = $this->imagesDir.'/'.$contact['signature'];
 
         $context = [
@@ -205,9 +212,9 @@ final class RegistrationConfirmationMailer
             ->to($participant->getEmail())
             ->cc(...$cc)
             ->bcc(...$bcc)
-            ->subject($due
+            ->subject(($registration->isTest() ? '[TEST] ' : '').($due
                 ? sprintf('Facture %s à régler - %s', $invoice?->getNumber(), $site->getName())
-                : 'Confirmation d\'inscription - '.$site->getName())
+                : 'Confirmation d\'inscription - '.$site->getName()))
             ->text($this->twig->render($this->template($site->getCode(), 'txt', $due), $context))
             ->html($this->twig->render($this->template($site->getCode(), 'html', $due), $context));
 

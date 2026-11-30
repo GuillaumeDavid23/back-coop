@@ -42,6 +42,8 @@ final class SiteCrudController extends AbstractCrudController
             ->setHelp('Décocher pour les sites encaissés sans émission de facture (la confirmation part sans pièce jointe)');
         yield BooleanField::new('paymentsOpen', 'Paiements ouverts')
             ->setHelp("Décocher pour garder le site consultable sans permettre de payer. Pris en compte par La Coop' IA Tour uniquement ; les Séminaires CAC et IA l'ignorent.");
+        yield BooleanField::new('testMode', 'Mode test')
+            ->setHelp("Paiements sur le compte Stripe de test (carte 4242 4242 4242 4242), parcours ouvert même paiements fermés, bandeau « mode test » sur le site. Les inscriptions faites pendant ce temps sont marquées Test : factures et avoirs numérotés à part (préfixe TEST-), mails sans copie à l'organisation ni à la comptabilité. À décocher avant l'ouverture au public.");
         yield TextField::new('invoicePrefix', 'Préfixe facture')->hideOnIndex();
         yield TextField::new('invoiceSuffix', 'Suffixe facture')->hideOnIndex();
         yield TextField::new('creditNotePrefix', 'Préfixe avoir')->hideOnIndex();

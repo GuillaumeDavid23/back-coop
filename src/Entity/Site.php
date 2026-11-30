@@ -46,6 +46,17 @@ class Site
     #[ORM\Column(options: ['default' => true])]
     private bool $paymentsOpen = true;
 
+    /**
+     * Mode test, réglé par un super administrateur (fiche Site) : le site
+     * encaisse sur le compte Stripe de test, et tout ce qu'il crée pendant ce
+     * temps est marqué « test » (voir Registration::isTest) : factures et avoirs
+     * numérotés à part, mails sans copie à l'organisation ni à la comptabilité.
+     * Le parcours d'inscription s'ouvre même paiements fermés, pour pouvoir
+     * l'essayer avant l'ouverture.
+     */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $testMode = false;
+
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $invoicePrefix = null;
 
@@ -148,6 +159,18 @@ class Site
     public function setPaymentsOpen(bool $paymentsOpen): static
     {
         $this->paymentsOpen = $paymentsOpen;
+
+        return $this;
+    }
+
+    public function isTestMode(): bool
+    {
+        return $this->testMode;
+    }
+
+    public function setTestMode(bool $testMode): static
+    {
+        $this->testMode = $testMode;
 
         return $this;
     }

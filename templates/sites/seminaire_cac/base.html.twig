@@ -13,6 +13,7 @@
     <script type="module" src="/js/csrf-protection.js"></script>
 </head>
 <body>
+{% include 'sites/_test_mode_banner.html.twig' with {site_code: 'seminaire_cac'} %}
 <div style="width:100%" id="top">
 
     <header style="position:sticky;top:0;z-index:40;background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);border-bottom:1px solid #EDE4D8">

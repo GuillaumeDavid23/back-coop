@@ -39,6 +39,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\DateTimeFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
@@ -100,6 +101,7 @@ final class RegistrationCrudController extends AbstractSiteScopedCrudController
                 ])
                 ->canSelectMultiple())
             ->add(TextFilter::new('fareLabel', 'Forfait'))
+            ->add(BooleanFilter::new('test', 'Inscription de test'))
             ->add(DateTimeFilter::new('createdAt', 'Date d\'inscription'));
     }
 
@@ -116,6 +118,14 @@ final class RegistrationCrudController extends AbstractSiteScopedCrudController
         if (!\array_key_exists('status', $searchDto->getAppliedFilters() ?? [])) {
             $qb->andWhere(sprintf('%s.status != :not_cancelled', $qb->getRootAliases()[0]))
                 ->setParameter('not_cancelled', RegistrationStatus::CANCELLED);
+        }
+
+        // Inscriptions du mode test : visibles (badge TEST) tant que le site est
+        // en mode test, pour suivre ses essais ; masquées ensuite, l'export
+        // reprenant cette liste. Le filtre « Inscription de test » les rappelle.
+        if (!\array_key_exists('test', $searchDto->getAppliedFilters() ?? [])
+            && !($this->siteContext->getCurrentSite()?->isTestMode() ?? false)) {
+            $qb->andWhere(sprintf('%s.test = false', $qb->getRootAliases()[0]));
         }
 
         return $qb;
@@ -304,7 +314,7 @@ final class RegistrationCrudController extends AbstractSiteScopedCrudController
         }
 
         try {
-            $session = $this->stripeCheckout->retrieveCheckoutSession($sessionId);
+            $session = $this->stripeCheckout->retrieveCheckoutSession($sessionId, $registration->isTest());
         } catch (ApiErrorException $e) {
             $this->addFlash('danger', sprintf('Stripe n\'a pas pu être interrogé : %s', $e->getMessage()));
 
@@ -689,7 +699,12 @@ final class RegistrationCrudController extends AbstractSiteScopedCrudController
             yield TextField::new('participantsEmails', 'Email')->hideOnForm();
         }
 
-        yield TextField::new('fareLabel', 'Forfait')->hideOnForm();
+        yield TextField::new('fareLabel', 'Forfait')
+            ->formatValue(static fn ($value, ?Registration $registration) => $registration?->isTest()
+                ? '<span class="badge badge-danger" title="Inscription faite en mode test : aucun paiement réel">TEST</span> '.htmlspecialchars((string) $value)
+                : htmlspecialchars((string) $value))
+            ->renderAsHtml()
+            ->hideOnForm();
         yield MoneyField::new('amountInclTax', 'Montant TTC')->setCurrency('EUR')->setStoredAsCents(false)->hideOnForm();
         // Libellé accordé au genre du participant (voir Registration::getGenderedStatusLabel) -
         // un ChoiceField ne peut pas produire un libellé dynamique par ligne, d'où ce badge HTML.

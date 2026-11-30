@@ -35,6 +35,9 @@ class RegistrationRepository extends ServiceEntityRepository
         $rows = $this->createQueryBuilder('r')
             ->select('r.status AS status', 'COUNT(r.id) AS count', 'COALESCE(SUM(r.amountInclTax), 0) AS revenue')
             ->andWhere('r.site = :site')
+            // Les inscriptions du mode test ne comptent ni dans les effectifs
+            // ni dans le chiffre d'affaires.
+            ->andWhere('r.test = false')
             ->setParameter('site', $site)
             ->groupBy('r.status')
             ->getQuery()

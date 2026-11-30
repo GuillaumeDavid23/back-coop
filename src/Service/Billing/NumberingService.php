@@ -25,16 +25,31 @@ final class NumberingService
     ) {
     }
 
-    /** @return array{number: string, sequenceNumber: int} */
-    public function nextInvoiceNumber(Site $site): array
+    /**
+     * Préfixe des documents de test : il garde leurs numéros distincts des
+     * vrais (le numéro est unique en base) et se voit au premier coup d'œil.
+     */
+    public const string TEST_PREFIX = 'TEST-';
+
+    /**
+     * @param bool $test inscription faite en mode test (Registration::isTest) :
+     *                   compteur à part, numéro préfixé de TEST_PREFIX
+     *
+     * @return array{number: string, sequenceNumber: int}
+     */
+    public function nextInvoiceNumber(Site $site, bool $test = false): array
     {
-        return $this->nextNumber($site, SequenceType::INVOICE, $site->getInvoicePrefix(), $site->getInvoiceSuffix());
+        return $test
+            ? $this->nextNumber($site, SequenceType::TEST_INVOICE, self::TEST_PREFIX.$site->getInvoicePrefix(), $site->getInvoiceSuffix())
+            : $this->nextNumber($site, SequenceType::INVOICE, $site->getInvoicePrefix(), $site->getInvoiceSuffix());
     }
 
     /** @return array{number: string, sequenceNumber: int} */
-    public function nextCreditNoteNumber(Site $site): array
+    public function nextCreditNoteNumber(Site $site, bool $test = false): array
     {
-        return $this->nextNumber($site, SequenceType::CREDIT_NOTE, $site->getCreditNotePrefix(), $site->getCreditNoteSuffix());
+        return $test
+            ? $this->nextNumber($site, SequenceType::TEST_CREDIT_NOTE, self::TEST_PREFIX.$site->getCreditNotePrefix(), $site->getCreditNoteSuffix())
+            : $this->nextNumber($site, SequenceType::CREDIT_NOTE, $site->getCreditNotePrefix(), $site->getCreditNoteSuffix());
     }
 
     /** @return array{number: string, sequenceNumber: int} */

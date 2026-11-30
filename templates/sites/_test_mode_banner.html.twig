@@ -1,0 +1,7 @@
+{# Mode test du site (fiche Site, super admin) : bandeau en tête de toutes les
+   pages, pour qu'aucun visiteur ne croie s'être réellement inscrit. #}
+{% if site_test_mode(site_code) %}
+    <div role="status" style="background:#C0392B;color:#fff;text-align:center;padding:9px 16px;font:600 13.5px/1.45 'Montserrat',Arial,sans-serif;letter-spacing:0.02em">
+        SITE EN MODE TEST : les inscriptions et les paiements ne sont pas réels. Carte de test Stripe : 4242 4242 4242 4242, date future, CVC au choix.
+    </div>
+{% endif %}

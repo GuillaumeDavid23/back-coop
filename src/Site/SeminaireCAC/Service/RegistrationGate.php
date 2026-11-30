@@ -19,12 +19,18 @@ final class RegistrationGate
     {
     }
 
+    /** Le mode test (fiche Site) ouvre les inscriptions, échéance comprise. */
     public function isOpen(): bool
     {
+        $site = $this->sites->findByCode('seminaire_cac');
+        if (null !== $site && $site->isTestMode()) {
+            return true;
+        }
+
         if (new \DateTimeImmutable() >= new \DateTimeImmutable(self::CLOSING_AT)) {
             return false;
         }
 
-        return $this->open ??= $this->sites->findByCode('seminaire_cac')?->isPaymentsOpen() ?? false;
+        return $this->open ??= $site?->isPaymentsOpen() ?? false;
     }
 }

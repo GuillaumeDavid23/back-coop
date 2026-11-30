@@ -56,6 +56,15 @@ class Registration
     #[ORM\Column(length: 190, nullable: true)]
     private ?string $manualHandlingBy = null;
 
+    /**
+     * Inscription faite pendant que son site était en mode test (Site::testMode).
+     * Figé à la création : basculer le site ensuite ne change rien aux
+     * inscriptions déjà faites, qui gardent leur compte Stripe et leur
+     * numérotation de test.
+     */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $test = false;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
@@ -91,6 +100,9 @@ class Registration
     public function setSite(Site $site): static
     {
         $this->site = $site;
+        if (null === $this->id) {
+            $this->test = $site->isTestMode();
+        }
 
         return $this;
     }
@@ -180,6 +192,11 @@ class Registration
     public function getManualHandlingSince(): ?\DateTimeImmutable
     {
         return $this->manualHandlingSince;
+    }
+
+    public function isTest(): bool
+    {
+        return $this->test;
     }
 
     public function getManualHandlingBy(): ?string

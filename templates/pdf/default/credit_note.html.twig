@@ -39,6 +39,12 @@
         </style>
     </head>
     <body>
+        {% if creditNote.invoice.registration.test %}
+            {# Inscription faite en mode test (Site::testMode) : document sans valeur. #}
+            <div style="border: 3px solid #C0392B; color: #C0392B; font-weight: bold; text-align: center; padding: 8px; margin-bottom: 12px; font-size: 16px">
+                AVOIR DE TEST - SANS VALEUR COMPTABLE - AUCUN PAIEMENT RÉEL
+            </div>
+        {% endif %}
         <div class="header">
             <img src="data:image/png;base64,{{ logo }}" alt="Logo CLCOM">
         </div>
