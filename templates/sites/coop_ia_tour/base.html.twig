@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}La Coop' IA Tour - Paris, 26 & 27 novembre 2026 - La Coop' des Experts{% endblock %}</title>
+    <title>{% block title %}La Coop' IA Tour 2027 - Paris, Strasbourg, Montpellier - La Coop' des Experts{% endblock %}</title>
     <link rel="icon" type="image/png" href="/images/sites/coop_ia_tour/logo-coop.png">
     <link rel="apple-touch-icon" href="/images/sites/coop_ia_tour/logo-coop.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +13,7 @@
     <script type="module" src="/js/csrf-protection.js"></script>
 </head>
 <body>
+{% include 'sites/_test_mode_banner.html.twig' with {site_code: 'coop_ia_tour'} %}
 <div style="width:100%" id="top">
 
     <header style="position:sticky;top:0;z-index:40;background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);border-bottom:1px solid #EDE4D8">
@@ -26,8 +27,8 @@
             </a>
             <nav class="sc-main-nav" style="display:flex;align-items:center;gap:28px;font-size:14px;font-weight:500">
                 <a href="{{ path('iatour_home') }}#edito" class="sc-nav-link">Édito</a>
+                <a href="{{ path('iatour_home') }}#dates" class="sc-nav-link">Dates &amp; lieux</a>
                 <a href="{{ path('iatour_home') }}#programme" class="sc-nav-link">Programme</a>
-                <a href="{{ path('iatour_home') }}#lieu" class="sc-nav-link">Lieu</a>
                 <a href="{{ path('iatour_home') }}#inscription" class="sc-nav-link">Tarifs</a>
                 <a href="{{ path('iatour_home') }}#cooperateur" class="sc-nav-link">Coopérative</a>
                 <a href="{{ path('iatour_home') }}#contact" class="sc-nav-link">Contact</a>
@@ -37,7 +38,7 @@
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                 </button>
                 {% if iatour_registration_open() %}
-                <a href="{{ path('iatour_home') }}#inscription" class="sc-btn-primary">Je m'inscris</a>
+                <a href="{{ path('iatour_home') }}#dates" class="sc-btn-primary">Je m'inscris</a>
                 {% endif %}
             </div>
         </div>
@@ -92,7 +93,7 @@
             </div>
             <div style="display:flex;flex-direction:column;gap:12px">
                 <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:12px;letter-spacing:0.18em;opacity:0.7">INFOS PRATIQUES</span>
-                <span style="font-size:14.5px;line-height:1.7;opacity:0.9">26 &amp; 27 novembre 2026<br>Comet Bercy<br>40 av. des Terroirs de France<br>75012 Paris</span>
+                <span style="font-size:14.5px;line-height:1.7;opacity:0.9">Retrouvez-nous 3 dates, 3 villes<br>Paris, Strasbourg et Montpellier<br>De 9h00 à 18h30</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:12px">
                 <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:12px;letter-spacing:0.18em;opacity:0.7">CONTACT</span>

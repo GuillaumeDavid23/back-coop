@@ -103,7 +103,7 @@ final class RegistrationStep1Type extends AbstractType
                 'choices' => ['Oui' => 'oui', 'Non' => 'non'],
                 'placeholder' => '-',
                 'constraints' => [new Assert\NotBlank()],
-                'label' => 'Je confirme ma présence au cocktail apéritif du jeudi à l\'issue de la formation',
+                'label' => 'Je confirme ma présence au cocktail apéritif à l\'issue de la formation',
             ])
             ->add('consentAccepted', CheckboxType::class, [
                 'constraints' => [new Assert\IsTrue()],

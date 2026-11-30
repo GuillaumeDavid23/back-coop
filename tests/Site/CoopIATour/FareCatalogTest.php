@@ -7,11 +7,11 @@ use PHPUnit\Framework\TestCase;
 
 final class FareCatalogTest extends TestCase
 {
-    /** La grille du message de Marion BROYER du 07/11/2026 (montants HT). */
+    /** Grille de la tournée 2027 (mail de Marion BROYER du 24/11/2026, montants HT). */
     public function testGrid(): void
     {
         self::assertSame(
-            ['cooperateur' => '490.00', 'non_cooperateur' => '690.00', 'anecs_cjec' => '250.00'],
+            ['cooperateur' => '290.00', 'non_cooperateur' => '390.00', 'anecs_cjec' => '150.00'],
             array_map(static fn (array $fare): string => $fare['amount'], FareCatalog::all()),
         );
     }
@@ -20,14 +20,14 @@ final class FareCatalogTest extends TestCase
     public function testInclTaxAppliesTwentyPercent(): void
     {
         self::assertSame('20.00', FareCatalog::TAX_RATE);
-        self::assertSame('588.00', FareCatalog::inclTax('490.00'));
-        self::assertSame('828.00', FareCatalog::inclTax('690.00'));
-        self::assertSame('300.00', FareCatalog::inclTax('250.00'));
+        self::assertSame('348.00', FareCatalog::inclTax('290.00'));
+        self::assertSame('468.00', FareCatalog::inclTax('390.00'));
+        self::assertSame('180.00', FareCatalog::inclTax('150.00'));
     }
 
     public function testFindRejectsUnknownCode(): void
     {
         self::assertNull(FareCatalog::find('inconnu'));
-        self::assertSame('490.00', FareCatalog::find('cooperateur')['amount']);
+        self::assertSame('290.00', FareCatalog::find('cooperateur')['amount']);
     }
 }

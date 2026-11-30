@@ -9,6 +9,7 @@ use App\Entity\Site;
 use App\Site\CoopIATour\Form\QuestionnaireType as IaTourQuestionnaireType;
 use App\Site\CoopIATour\Form\RegistrationStep1Type as IaTourStep1Type;
 use App\Site\CoopIATour\Service\FareCatalog as IaTourFareCatalog;
+use App\Site\CoopIATour\Service\SessionCatalog;
 use App\Site\SeminaireCAC\Form\RegistrationStep1Type as CacStep1Type;
 use App\Site\SeminaireCAC\Service\FareCatalog as CacFareCatalog;
 use App\Site\SeminaireIA\Form\QuestionnaireType as IaQuestionnaireType;
@@ -175,6 +176,7 @@ final class ManualRegistrationCreator
             'statut' => $answers['statut'] ?? null,
             'subscriptionNumber' => $answers['subscriptionNumber'] ?? null,
             'eveningGuests' => $answers['eveningGuests'] ?? 0,
+            'session' => $answers['session'] ?? null,
             'civility' => $primary?->getCivility(),
             'firstName' => $primary?->getFirstName(),
             'lastName' => $primary?->getLastName(),
@@ -211,7 +213,11 @@ final class ManualRegistrationCreator
                 'eveningGuests' => IaFareCatalog::eveningGuests($data['eveningGuests'] ?? 0, $fare) ?: null,
                 'roomType' => $isTwoPerson ? ($data['roomType'] ?? null) : null,
             ]
-            : ['cocktailAttendance' => $data['cocktailAttendance'] ?? null];
+            : [
+                'cocktailAttendance' => $data['cocktailAttendance'] ?? null,
+                // Ville de La Coop' IA Tour, choisie à la création
+                'session' => $data['session'] ?? null,
+            ];
 
         $registration->setAnswers(self::withoutEmpty([
             ...$registration->getAnswers(),
@@ -291,8 +297,14 @@ final class ManualRegistrationCreator
         $catalog = self::simpleCatalog($siteCode);
         $selected = $catalog::find($fare) ?? throw new \InvalidArgumentException(sprintf('Forfait "%s" inconnu.', $fare));
 
+        // La Coop' IA Tour 2027 : ville et date dans le libellé, comme en ligne.
+        $session = (string) ($data['session'] ?? '');
+        $label = 'coop_ia_tour' === $siteCode && null !== SessionCatalog::find($session)
+            ? SessionCatalog::fareLabel($selected['label'], $session)
+            : $selected['label'];
+
         return [
-            'label' => $selected['label'],
+            'label' => $label,
             'exclTax' => $selected['amount'],
             'taxRate' => $catalog::TAX_RATE,
             'inclTax' => $catalog::inclTax($selected['amount']),

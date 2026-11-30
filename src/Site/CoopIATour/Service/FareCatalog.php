@@ -19,9 +19,10 @@ final class FareCatalog
     public static function all(): array
     {
         return [
-            'cooperateur' => ['label' => 'Coopérateur', 'amount' => '490.00'],
-            'non_cooperateur' => ['label' => 'Non coopérateur', 'amount' => '690.00'],
-            'anecs_cjec' => ['label' => 'ANECS / CJEC', 'amount' => '250.00'],
+            // Tournée 2027 d'une journée (mail de Marion BROYER du 24/11/2026).
+            'cooperateur' => ['label' => 'Coopérateur', 'amount' => '290.00'],
+            'non_cooperateur' => ['label' => 'Non coopérateur', 'amount' => '390.00'],
+            'anecs_cjec' => ['label' => 'ANECS / CJEC', 'amount' => '150.00'],
         ];
     }
 

@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Site\CoopIATour\Service;
+
+/**
+ * Les trois étapes de la tournée 2027, d'une journée chacune (mail de Marion
+ * BROYER du 24/11/2026, maquette validée). Le participant choisit sa ville en
+ * tête du questionnaire ; le groupe de l'après-midi est affecté ensuite par
+ * l'organisation.
+ *
+ * Lieu, adresse et lien restent à null tant qu'Hélèna GUINOISEAU ne les a pas
+ * transmis : la page affiche alors « Lieu dévoilé prochainement » et « Adresse à
+ * venir » (mail de Marion du 30/11/2026). Paris est affiché au jeudi 21 janvier
+ * en attendant le choix entre le 19 et le 21.
+ */
+final class SessionCatalog
+{
+    /** Horaires d'une étape, accueil café compris, cocktail jusqu'à 19h30. */
+    public const string STARTS_AT = '09:00';
+    public const string ENDS_AT = '19:30';
+
+    /**
+     * @return array<string, array{city: string, date: string, venue: ?string, address: ?string, url: ?string, photo: string, photoAlt: string, photoCredit: ?string, exampleTag: bool}>
+     */
+    public static function all(): array
+    {
+        return [
+            'paris' => [
+                'city' => 'Paris',
+                'date' => '2027-01-21',
+                'venue' => 'Comet Bercy',
+                'address' => "40 avenue des Terroirs de France\n75012 Paris",
+                'url' => 'https://www.comet-meetings.com/lieux/comet-bercy',
+                'photo' => '/images/sites/coop_ia_tour/venue-comet-bercy-11.jpg',
+                'photoAlt' => 'Comet Bercy, lieu de la session de Paris',
+                'photoCredit' => null,
+                'exampleTag' => false,
+            ],
+            'strasbourg' => [
+                'city' => 'Strasbourg',
+                'date' => '2027-01-28',
+                'venue' => null,
+                'address' => null,
+                'url' => null,
+                'photo' => '/images/sites/coop_ia_tour/exemple-lieu-strasbourg.jpg',
+                'photoAlt' => "Photo d'exemple, en attendant le lieu de Strasbourg",
+                'photoCredit' => null,
+                'exampleTag' => true,
+            ],
+            'montpellier' => [
+                'city' => 'Montpellier',
+                'date' => '2027-02-04',
+                'venue' => null,
+                'address' => null,
+                'url' => null,
+                // Place de la Comédie (mail de Marion du 30/11/2026 : plus de
+                // photo du Crowne Plaza Paris). Licence CC BY 2.0 : crédit affiché.
+                'photo' => '/images/sites/coop_ia_tour/montpellier-place-de-la-comedie.jpg',
+                'photoAlt' => 'Place de la Comédie à Montpellier',
+                'photoCredit' => 'Photo : Jorge Franganillo, CC BY 2.0',
+                'exampleTag' => false,
+            ],
+        ];
+    }
+
+    /** @return array{city: string, date: string, venue: ?string, address: ?string, url: ?string, photo: string, photoAlt: string, photoCredit: ?string, exampleTag: bool}|null */
+    public static function find(?string $code): ?array
+    {
+        return null === $code ? null : (self::all()[$code] ?? null);
+    }
+
+    public static function date(string $code): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable(self::all()[$code]['date'].' '.self::STARTS_AT, new \DateTimeZone('Europe/Paris'));
+    }
+
+    private const array DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    private const array MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+    /** « jeudi », sans dépendre de l'extension intl. */
+    public static function weekday(string $code): string
+    {
+        return self::DAYS[(int) self::date($code)->format('w')];
+    }
+
+    /** « janvier 2027 » */
+    public static function monthYear(string $code): string
+    {
+        $date = self::date($code);
+
+        return self::MONTHS[(int) $date->format('n') - 1].' '.$date->format('Y');
+    }
+
+    /** « jeudi 21 janvier 2027 » */
+    public static function longDate(string $code): string
+    {
+        return sprintf('%s %d %s', self::weekday($code), (int) self::date($code)->format('j'), self::monthYear($code));
+    }
+
+    /** « Paris - jeudi 21 janvier 2027 » : libellé figé dans l'inscription, la facture et les mails. */
+    public static function label(string $code): string
+    {
+        return sprintf('%s - %s', self::all()[$code]['city'], self::longDate($code));
+    }
+
+    /**
+     * Libellé du forfait figé dans l'inscription, avec la ville et la date :
+     * c'est lui que reprennent Stripe, la facture, l'avoir et les mails, et
+     * sur lequel filtre la liste du BO (« Forfait » contient « Paris »).
+     */
+    public static function fareLabel(string $fareLabel, string $code): string
+    {
+        return sprintf('%s - %s, %s', $fareLabel, self::all()[$code]['city'], self::longDate($code));
+    }
+
+    /** @return array<string, string> libellé => code, pour le choix du questionnaire */
+    public static function choices(): array
+    {
+        $choices = [];
+        foreach (array_keys(self::all()) as $code) {
+            $choices[self::label($code)] = $code;
+        }
+
+        return $choices;
+    }
+}

@@ -88,11 +88,25 @@ final class ManualRegistrationCreatorTest extends TestCase
     public function testQuickFormAcceptsOnlyTheEssentials(): void
     {
         $form = $this->factory()->create(ManualRegistrationType::class, null, ['site_code' => 'coop_ia_tour', 'mode' => ManualRegistrationType::MODE_QUICK]);
-        $form->submit(['registration' => self::IDENTITY + ['fare' => 'cooperateur']]);
+        $form->submit(['registration' => self::IDENTITY + ['fare' => 'cooperateur', 'session' => 'paris']]);
 
         self::assertFalse($form->has('questionnaire'));
         self::assertFalse($form->get('registration')->has('motivation'));
         self::assertTrue($form->isValid(), (string) $form->getErrors(true));
+    }
+
+    /** Tournée 2027 : la ville est demandée même en saisie rapide, et figure dans le libellé. */
+    public function testIaTourRegistrationCarriesTheCity(): void
+    {
+        $form = $this->factory()->create(ManualRegistrationType::class, null, ['site_code' => 'coop_ia_tour', 'mode' => ManualRegistrationType::MODE_QUICK]);
+        $form->submit(['registration' => self::IDENTITY + ['fare' => 'cooperateur']]);
+        self::assertFalse($form->isValid());
+
+        $registration = $this->creator()->create($this->site('coop_ia_tour'), self::IDENTITY + ['fare' => 'cooperateur', 'session' => 'strasbourg'], [], 'admin@example.test');
+
+        self::assertSame('Coopérateur - Strasbourg, jeudi 28 janvier 2027', $registration->getFareLabel());
+        self::assertSame('290.00', $registration->getAmountExclTax());
+        self::assertSame('strasbourg', $registration->getAnswers()['session']);
     }
 
     public function testQuickFormStillRequiresTheIdentity(): void

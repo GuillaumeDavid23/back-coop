@@ -40,6 +40,26 @@
 
         {{ form_start(form, {attr: {class: 'sc-form sc-reg-card', style: 'background:#fff;border:1px solid #E4D8C6;border-radius:4px;padding:36px 34px;display:flex;flex-direction:column;gap:26px'}}) }}
 
+            {# Ville de la tournée 2027 : cochée d'office depuis « S'inscrire à … ». #}
+            <div style="display:flex;flex-direction:column;gap:18px">
+                <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:13px;letter-spacing:0.14em;color:#1E6685">VOTRE SESSION</span>
+                <div class="tour-options sc-grid" style="grid-template-columns:repeat(3,1fr)">
+                    {% for choice in form.session %}
+                        {% set session = sessions[choice.vars.value] %}
+                        <label class="tour-option">
+                            {{ form_widget(choice) }}
+                            <span class="tour-option-title">{{ session.city }}</span>
+                            <span class="tour-option-sub">{{ iatour_session_weekday(choice.vars.value)|capitalize }} {{ session.date|date('j') }} {{ iatour_session_month(choice.vars.value) }}</span>
+                            <span class="tour-option-meta">{{ session.venue ?? 'Lieu dévoilé prochainement' }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form_errors(form.session) }}
+                {% do form.session.setRendered %}
+            </div>
+
+            <div style="height:1px;background:#F1E9DC"></div>
+
             <div style="display:flex;flex-direction:column;gap:18px">
                 <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:13px;letter-spacing:0.14em;color:#1E6685">NIVEAU</span>
                 <div class="sc-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:end">

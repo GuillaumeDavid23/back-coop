@@ -3,6 +3,7 @@
 namespace App\Twig;
 
 use App\Repository\SiteRepository;
+use App\Site\CoopIATour\Service\SessionCatalog;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -23,12 +24,23 @@ final class CoopIATourExtension extends AbstractExtension
 
     public function getFunctions(): array
     {
-        return [new TwigFunction('iatour_registration_open', $this->isRegistrationOpen(...))];
+        return [
+            new TwigFunction('iatour_registration_open', $this->isRegistrationOpen(...)),
+            // Dates des étapes 2027 en français (voir SessionCatalog)
+            new TwigFunction('iatour_session_weekday', SessionCatalog::weekday(...)),
+            new TwigFunction('iatour_session_month', SessionCatalog::monthYear(...)),
+            new TwigFunction('iatour_session_label', SessionCatalog::label(...)),
+        ];
     }
 
-    /** Fermé si la fiche manque, comme dans RegistrationController. */
+    /**
+     * Fermé si la fiche manque, comme dans RegistrationController. Le mode test
+     * ouvre le parcours, pour l'essayer avant l'ouverture.
+     */
     public function isRegistrationOpen(): bool
     {
-        return $this->open ??= $this->sites->findByCode(self::SITE_CODE)?->isPaymentsOpen() ?? false;
+        $site = $this->sites->findByCode(self::SITE_CODE);
+
+        return $this->open ??= null !== $site && ($site->isPaymentsOpen() || $site->isTestMode());
     }
 }

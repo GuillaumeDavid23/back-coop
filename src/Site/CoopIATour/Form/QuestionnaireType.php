@@ -2,6 +2,7 @@
 
 namespace App\Site\CoopIATour\Form;
 
+use App\Site\CoopIATour\Service\SessionCatalog;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -29,6 +30,13 @@ final class QuestionnaireType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // Ville de la tournée 2027, en tête du questionnaire public (maquette
+        // validée). Le BO la demande dans son propre formulaire, y compris en
+        // saisie rapide, d'où l'option (voir ManualRegistrationType).
+        if ($options['with_session']) {
+            $builder->add('session', ChoiceType::class, self::sessionOptions());
+        }
+
         $builder
             // --- Niveau ---
             ->add('aiLevel', ChoiceType::class, [
@@ -119,8 +127,27 @@ final class QuestionnaireType extends AbstractType
             ]);
     }
 
+    /** Choix de la ville, partagé avec le formulaire du BO. */
+    public static function sessionOptions(): array
+    {
+        $choices = SessionCatalog::choices();
+
+        return [
+            'label' => 'Votre session',
+            'choices' => $choices,
+            'expanded' => true,
+            'placeholder' => false,
+            'constraints' => [
+                new Assert\NotBlank(message: 'Merci de choisir votre ville.'),
+                new Assert\Choice(choices: array_values($choices)),
+            ],
+        ];
+    }
+
     public function configureOptions(OptionsResolver $resolver): void
     {
+        $resolver->setDefault('with_session', false);
+        $resolver->setAllowedTypes('with_session', 'bool');
         $resolver->setDefaults([
             'data_class' => null,
             // La question « Si oui, le(s)quel(s) ? » n'est exigée que lorsqu'un

@@ -13,6 +13,7 @@ use App\Site\LogsInvalidSubmit;
 use App\Site\CoopIATour\Form\QuestionnaireType;
 use App\Site\CoopIATour\Form\RegistrationStep1Type;
 use App\Site\CoopIATour\Service\FareCatalog;
+use App\Site\CoopIATour\Service\SessionCatalog;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -59,7 +60,15 @@ final class RegistrationController extends AbstractController
             $request->getSession()->set(self::SESSION_KEY, ['fare' => $fare] + $data);
         }
 
-        $form = $this->createForm(QuestionnaireType::class, $request->getSession()->get(self::QUESTIONNAIRE_KEY));
+        // Ville choisie sur la page d'accueil (« S'inscrire à Paris ») : cochée
+        // d'office, le participant peut encore en changer.
+        $questionnaire = $request->getSession()->get(self::QUESTIONNAIRE_KEY) ?? [];
+        $session = (string) $request->query->get('session', '');
+        if (null !== SessionCatalog::find($session)) {
+            $questionnaire['session'] = $session;
+        }
+
+        $form = $this->createForm(QuestionnaireType::class, $questionnaire ?: null, ['with_session' => true]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -70,7 +79,10 @@ final class RegistrationController extends AbstractController
 
         $this->logInvalidSubmit($form, 'iatour.registration.questionnaire_invalid');
 
-        return $this->render('sites/coop_ia_tour/registration/questionnaire.html.twig', ['form' => $form]);
+        return $this->render('sites/coop_ia_tour/registration/questionnaire.html.twig', [
+            'form' => $form,
+            'sessions' => SessionCatalog::all(),
+        ]);
     }
 
     #[Route('/inscription', name: 'registration_step1', methods: ['GET', 'POST'])]
@@ -132,6 +144,7 @@ final class RegistrationController extends AbstractController
 
         $fare = FareCatalog::find($data['fare']);
         $paymentsOpen = $this->paymentsOpen();
+        $sessionCode = $request->getSession()->get(self::QUESTIONNAIRE_KEY, [])['session'] ?? null;
 
         // Fermés, le récapitulatif n'affiche pas le bouton : sans cette trace,
         // rien ne distingue ce visiteur de celui qui renonce à payer.
@@ -144,6 +157,8 @@ final class RegistrationController extends AbstractController
             'questionnaire' => $request->getSession()->get(self::QUESTIONNAIRE_KEY, []),
             'data' => $data,
             'fare' => $fare,
+            'session' => SessionCatalog::find($sessionCode),
+            'sessionLabel' => null !== SessionCatalog::find($sessionCode) ? SessionCatalog::label($sessionCode) : null,
             'payments_open' => $paymentsOpen,
         ]);
     }
@@ -190,6 +205,16 @@ final class RegistrationController extends AbstractController
             return $this->redirectToRoute('iatour_registration_step1');
         }
 
+        $questionnaire = $request->getSession()->get(self::QUESTIONNAIRE_KEY, []);
+        $sessionCode = $questionnaire['session'] ?? null;
+        if (null === SessionCatalog::find($sessionCode)) {
+            // Questionnaire rempli avant la tournée 2027, ou session expirée.
+            $this->logger->info('iatour.registration.session_missing', ['session' => $sessionCode]);
+            $this->addFlash('iatour_notice', 'Merci de choisir votre ville avant de valider votre inscription.');
+
+            return $this->redirectToRoute('iatour_registration_questionnaire');
+        }
+
         $site = $this->sites->findByCode(self::SITE_CODE);
         if ($site === null) {
             $this->logger->error('iatour.registration.site_missing');
@@ -199,7 +224,7 @@ final class RegistrationController extends AbstractController
         $registration = new Registration();
         $registration->setSite($site)
             ->setFareCode($data['fare'])
-            ->setFareLabel($fare['label'])
+            ->setFareLabel(SessionCatalog::fareLabel($fare['label'], $sessionCode))
             ->setAmountExclTax($fare['amount'])
             ->setTaxRate(FareCatalog::TAX_RATE)
             ->setAmountInclTax(FareCatalog::inclTax($fare['amount']))
@@ -210,7 +235,7 @@ final class RegistrationController extends AbstractController
                 'cocktailAttendance' => $data['cocktailAttendance'],
                 // Réponses du questionnaire préalable, conservées avec
                 // l'inscription pour préparer les ateliers.
-                ...$request->getSession()->get(self::QUESTIONNAIRE_KEY, []),
+                ...$questionnaire,
             ]);
 
         $participant = new Participant();
@@ -238,8 +263,10 @@ final class RegistrationController extends AbstractController
         $this->logger->info('iatour.registration.created', [
             'registration_id' => $registration->getId(),
             'fare' => $data['fare'],
+            'session' => $sessionCode,
             'amount' => $fare['amount'],
             'email' => $data['email'],
+            'test' => $registration->isTest(),
         ]);
 
         $successUrl = $this->generateUrl('iatour_registration_success', [], UrlGeneratorInterface::ABSOLUTE_URL)
@@ -275,38 +302,55 @@ final class RegistrationController extends AbstractController
             $registration = null;
         }
 
+        $sessionCode = $registration?->getAnswers()['session'] ?? null;
+
         return $this->render('sites/coop_ia_tour/registration/success.html.twig', [
             'registration' => $registration,
             'participant' => $registration?->getPrimaryParticipant(),
             'isConfirmed' => $registration?->getStatus() === RegistrationStatus::CONFIRMED,
+            'sessionCode' => null !== SessionCatalog::find($sessionCode) ? $sessionCode : null,
+            'session' => SessionCatalog::find($sessionCode),
+            'sessionDate' => null !== SessionCatalog::find($sessionCode) ? SessionCatalog::longDate($sessionCode) : null,
         ]);
     }
 
-    /** Fichier .ics proposé sur la page de remerciement ("Ajouter à mon agenda"). */
+    /**
+     * Fichier .ics de l'étape choisie (« Ajouter à mon agenda » sur la page de
+     * remerciement). Sans lieu connu, l'événement porte le nom de la ville.
+     */
     #[Route('/inscription/agenda.ics', name: 'registration_ics', methods: ['GET'])]
-    public function calendar(): Response
+    public function calendar(Request $request): Response
     {
+        $code = (string) $request->query->get('session', '');
+        $session = SessionCatalog::find($code) ?? throw $this->createNotFoundException('Session inconnue.');
+
+        $utc = new \DateTimeZone('UTC');
+        $start = SessionCatalog::date($code);
+        $end = new \DateTimeImmutable($session['date'].' '.SessionCatalog::ENDS_AT, new \DateTimeZone('Europe/Paris'));
+        $location = null !== $session['venue']
+            ? $session['venue'].', '.str_replace("\n", ', ', (string) $session['address'])
+            : $session['city'];
+
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
             'PRODID:-//La Coop des Experts//Coop IA Tour//FR',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
-            // Horaires en UTC (Paris = UTC+1 en novembre).
             'BEGIN:VEVENT',
-            'UID:coop-ia-tour-2026-paris@clcomevents.fr',
+            sprintf('UID:coop-ia-tour-%s-%s@clcomevents.fr', $start->format('Y'), $code),
             'DTSTAMP:'.gmdate('Ymd\THis\Z'),
-            'DTSTART:20261126T090000Z',
-            'DTEND:20261127T163000Z',
-            'SUMMARY:La Coop\' IA Tour - Paris',
-            'LOCATION:Comet Bercy\, 40 avenue des Terroirs de France\, 75012 Paris',
+            'DTSTART:'.$start->setTimezone($utc)->format('Ymd\THis\Z'),
+            'DTEND:'.$end->setTimezone($utc)->format('Ymd\THis\Z'),
+            'SUMMARY:La Coop\' IA Tour - '.$session['city'],
+            'LOCATION:'.addcslashes($location, ',;'),
             'END:VEVENT',
             'END:VCALENDAR',
         ];
 
         return new Response(implode("\r\n", $lines), Response::HTTP_OK, [
             'Content-Type' => 'text/calendar; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="coop-ia-tour-paris-2026.ics"',
+            'Content-Disposition' => sprintf('attachment; filename="coop-ia-tour-%s-%s.ics"', $code, $start->format('Y')),
         ]);
     }
 
@@ -331,9 +375,14 @@ final class RegistrationController extends AbstractController
         return $this->redirectToRoute('iatour_home');
     }
 
-    /** Interrupteur de la fiche Site ; fermé si la fiche manque. */
+    /**
+     * Interrupteur de la fiche Site ; fermé si la fiche manque. Le mode test
+     * ouvre le parcours (paiement sur le compte Stripe de test).
+     */
     private function paymentsOpen(): bool
     {
-        return $this->sites->findByCode(self::SITE_CODE)?->isPaymentsOpen() ?? false;
+        $site = $this->sites->findByCode(self::SITE_CODE);
+
+        return null !== $site && ($site->isPaymentsOpen() || $site->isTestMode());
     }
 }

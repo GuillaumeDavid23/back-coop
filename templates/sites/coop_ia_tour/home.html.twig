@@ -4,75 +4,85 @@
 {% set registration_open = iatour_registration_open() %}
 <div>
 
-    {# Bandeaux de l'agence (mails de Marion BROYER du 03/11/2026), comme sur le Séminaire CAC. #}
+    {# Bandeaux de l'agence (mails de Marion BROYER du 03/11/2026). En attendant
+       les bannières 2027, le rond bleu de l'étape parisienne de novembre est
+       recouvert par celui de la tournée (maquette, version « 3 villes »). #}
     <section style="background:#FBF9F6">
-        <picture>
-            <source media="(max-width: 860px)" srcset="/images/sites/coop_ia_tour/banner_mobile.jpg">
-            <img src="/images/sites/coop_ia_tour/hero-banner.jpg" alt="La Coop' IA Tour by La Coop' des Experts - Paris 26-27 novembre 2026" style="display:block;width:100%;height:auto">
-        </picture>
+        <div class="tour-hero">
+            <picture>
+                <source media="(max-width: 860px)" srcset="/images/sites/coop_ia_tour/banner_mobile.jpg">
+                <img src="/images/sites/coop_ia_tour/hero-banner.jpg" alt="La Coop' IA Tour by La Coop' des Experts - Paris, Strasbourg, Montpellier 2027" style="display:block;width:100%;height:auto">
+            </picture>
+            <div class="tour-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+                <span class="tour-badge-l1">3 VILLES</span><span class="tour-badge-l2">2027</span><span class="tour-badge-l3">PARIS · STRASBOURG<br>MONTPELLIER</span>
+            </div>
+        </div>
     </section>
 
-    <section style="background:#F6F0E8;border-top:1px solid #E4D8C6;border-bottom:1px solid #E4D8C6">
-        <div style="max-width:1180px;margin:0 auto;padding:34px 28px;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap">
-            {# Paiements fermés dans l'admin (fiche Site) : l'annonce du report remplace le compte à rebours. #}
-            {% if not registration_open %}
-            <div style="display:flex;flex-direction:column;gap:10px;max-width:640px">
-                <span style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:0.24em;color:#8A7A66;font-weight:600">ÉVÉNEMENT REPORTÉ</span>
-                <p style="margin:0;font-size:16px;line-height:1.6;color:#3A3A3A">L'étape de Paris est reportée en janvier. Les inscriptions en ligne sont fermées. Pour toute information, contactez Hélèna GUINOISEAU au <a href="tel:0478084274">04 78 08 42 74</a> ou <a href="mailto:h.guinoiseau@clcom.fr">h.guinoiseau@clcom.fr</a>.</p>
+    {# Dates & lieux : remplace le compte à rebours et la section « Le lieu ». #}
+    <section id="dates" style="background:#F6F0E8;border-top:1px solid #E4D8C6;border-bottom:1px solid #E4D8C6">
+        <div class="tour-dates-inner" style="max-width:1180px;margin:0 auto;padding:44px 28px 46px">
+            <div style="margin-bottom:24px">
+                <span class="tour-kicker">DATES &amp; LIEUX</span>
+                <h2 class="tour-h2" style="margin:10px 0 0">Une journée, trois villes</h2>
             </div>
-            {% else %}
-            <div style="display:flex;flex-direction:column;gap:14px">
-                <span style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:0.24em;color:#8A7A66;font-weight:600">PLUS QUE</span>
-                <div class="sc-countdown-values" style="display:flex;align-items:flex-start;gap:32px">
-                    <div style="display:flex;flex-direction:column;align-items:center;min-width:72px">
-                        <span id="cd-days" style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:42px;line-height:1;color:#1E6685">-</span>
-                        <span style="font-size:11px;letter-spacing:0.16em;color:#6B6B6B;margin-top:8px">JOURS</span>
-                    </div>
-                    <div style="display:flex;flex-direction:column;align-items:center;min-width:72px">
-                        <span id="cd-hours" style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:42px;line-height:1;color:#1E6685">-</span>
-                        <span style="font-size:11px;letter-spacing:0.16em;color:#6B6B6B;margin-top:8px">HEURES</span>
-                    </div>
-                    <div style="display:flex;flex-direction:column;align-items:center;min-width:72px">
-                        <span id="cd-minutes" style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:42px;line-height:1;color:#1E6685">-</span>
-                        <span style="font-size:11px;letter-spacing:0.16em;color:#6B6B6B;margin-top:8px">MINUTES</span>
-                    </div>
-                    <div style="display:flex;flex-direction:column;align-items:center;min-width:72px">
-                        <span id="cd-seconds" style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:42px;line-height:1;color:#1E6685">-</span>
-                        <span style="font-size:11px;letter-spacing:0.16em;color:#6B6B6B;margin-top:8px">SECONDES</span>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-                <a href="#programme" class="sc-btn-primary">Découvrir le programme</a>
-                {# Bouton affiché dès que la plaquette est déposée (voir ProgrammeController). #}
-                {% if static_asset_exists('/documents/sites/coop_ia_tour/plaquette-coop-ia-tour-paris-2026.pdf') %}
-                    <a href="{{ path('iatour_programme') }}" target="_blank" rel="noopener" class="sc-btn-outline"><span style="font-size:15px">↗</span>Consulter la plaquette</a>
-                {% endif %}
-                {% if static_asset_exists('/documents/sites/coop_ia_tour/pre-requis-coop-ia-tour-paris-2026.pdf') %}
-                    <a href="{{ static_asset('/documents/sites/coop_ia_tour/pre-requis-coop-ia-tour-paris-2026.pdf') }}" target="_blank" rel="noopener" class="sc-btn-outline"><span style="font-size:15px">↗</span>Pré-requis</a>
-                {% endif %}
+            <div class="sc-grid tour-cities" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch">
+                {% for code, session in sessions %}
+                    <article class="tour-city">
+                        <div class="tour-city-photo">
+                            <img class="tour-city-img" src="{{ session.photo }}" alt="{{ session.photoAlt }}" loading="lazy">
+                            {% if session.exampleTag %}<span class="tour-photo-tag">Photo d'exemple</span>{% endif %}
+                            {% if session.photoCredit %}<span class="tour-photo-credit">{{ session.photoCredit }}</span>{% endif %}
+                            <h3 class="tour-city-name">{{ session.city }}</h3>
+                        </div>
+                        <div class="tour-city-when">
+                            <span class="tour-day">{{ session.date|date('j') }}</span>
+                            <span class="tour-month"><b>{{ iatour_session_weekday(code)|capitalize }}</b>{{ iatour_session_month(code) }}</span>
+                        </div>
+                        <div class="tour-city-venue">
+                            {% if session.venue %}
+                                <span class="tour-venue-name">{{ session.venue }}</span>
+                                <span class="tour-venue-addr"><svg class="tour-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>{{ session.address|nl2br }}</span></span>
+                                {% if session.url %}
+                                    <a class="tour-venue-link" href="{{ session.url }}" target="_blank" rel="noopener">Voir le lieu<svg class="tour-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                                {% endif %}
+                            {% else %}
+                                <span class="tour-venue-name tour-venue-tbc">Lieu dévoilé prochainement</span>
+                                <span class="tour-venue-addr"><svg class="tour-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Adresse à venir</span></span>
+                            {% endif %}
+                        </div>
+                        {% if registration_open %}
+                            <a href="{{ path('iatour_home', {session: code}) }}#inscription" class="sc-btn-primary tour-city-btn">S'inscrire à {{ session.city }}</a>
+                        {% else %}
+                            <span class="tour-city-btn" style="text-align:center;border:1px solid #E4D8C6;border-radius:999px;padding:13px 26px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px;color:#8A7A66">Inscriptions fermées</span>
+                        {% endif %}
+                    </article>
+                {% endfor %}
             </div>
         </div>
     </section>
 
     <section id="edito" style="max-width:1180px;margin:0 auto;padding:92px 28px 0">
         <div class="sc-grid" style="display:grid;grid-template-columns:300px 1fr;gap:60px;align-items:start">
-            <div style="display:flex;flex-direction:column;gap:12px">
-                {# Visuel et édito repris du Séminaire IA Deauville, à la demande de Marion BROYER. #}
-                <img src="/images/sites/coop_ia_tour/edito.jpg" alt="Charles Basset et David Fourrier" style="width:100%;height:auto;border-radius:4px;display:block;background:#F6F0E8">
-            </div>
+            <figure style="margin:0;display:flex;flex-direction:column;gap:14px">
+                <img src="/images/sites/coop_ia_tour/charles-basset.jpg" alt="Charles Basset" style="width:100%;aspect-ratio:5/6;object-fit:cover;object-position:50% 4%;border-radius:4px;display:block;background:#F6F0E8">
+                <figcaption style="display:flex;flex-direction:column;gap:4px">
+                    <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#1E6685">Charles BASSET</span>
+                    <span style="font-size:13.5px;color:#6B6B6B">Président La Coop' des Experts</span>
+                </figcaption>
+            </figure>
             <div>
-                <span style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:0.24em;color:#8A7A66;font-weight:600">ÉDITO</span>
+                <span class="tour-kicker">ÉDITO</span>
                 <h2 style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:34px;line-height:1.25;color:#1E6685;margin:14px 0 26px;max-width:24ch">L'IA transforme déjà les cabinets. Comment en tirer avantage et créer plus de valeur ?</h2>
                 <div style="display:flex;flex-direction:column;gap:18px;font-size:16px;line-height:1.75;color:#3A3A3A;max-width:66ch">
-                    <p style="margin:0;font-weight:600">Vision stratégique, retours d'expérience, démonstrations et ateliers : deux jours pour faire de l'IA un levier de transformation et de création de valeur.</p>
+                    <p style="margin:0;font-weight:600">Vision stratégique, retours d'expérience, démonstrations et ateliers : une journée pour faire de l'IA un levier de transformation et de création de valeur.</p>
                     <p style="margin:0">L'intelligence artificielle s'impose progressivement comme un levier de transformation pour les cabinets d'expertise comptable. Au-delà de l'engouement qu'elle suscite, elle offre aujourd'hui des opportunités très concrètes pour automatiser certaines tâches, fiabiliser les analyses, gagner en efficacité et renforcer l'accompagnement des dirigeants.</p>
                     <p style="margin:0">Pour les cabinets, le défi n'est plus de savoir si l'IA trouvera sa place dans les pratiques professionnelles, mais comment l'intégrer de manière pertinente, sécurisée et conforme aux exigences de la profession.</p>
                     <div id="edito-more" style="display:none; flex-direction:column; gap:18px;">
-                        <p style="margin:0">Pendant deux jours, experts-comptables et collaborateurs découvriront comment l'intelligence artificielle peut devenir un véritable partenaire du quotidien, au service de leurs missions et de la performance du cabinet. Conçu dans une approche résolument opérationnelle, ce séminaire alterne conférences, retours d'expérience, démonstrations et ateliers pratiques.</p>
+                        <p style="margin:0">Pendant une journée, experts-comptables et collaborateurs découvriront comment l'intelligence artificielle peut devenir un véritable partenaire du quotidien, au service de leurs missions et de la performance du cabinet. Conçu dans une approche résolument opérationnelle, ce séminaire alterne conférences, retours d'expérience, démonstrations et ateliers pratiques.</p>
                         <p style="margin:0">Au programme : un panorama des solutions disponibles, un éclairage sur les bonnes pratiques et les règles à respecter, des démonstrations de cas d'usage directement applicables aux métiers du cabinet, ainsi que des ateliers pratiques pour créer ses propres outils. Tableaux de bord, bilans illustrés, supports RH, modèles de prévision, business plans ou encore outils d'analyse stratégique : chaque participant expérimentera des solutions concrètes, personnalisables et immédiatement réutilisables.</p>
-                        <p style="margin:0">À l'issue de ces deux journées, chaque participant repartira avec une vision claire des opportunités offertes par l'intelligence artificielle, des méthodes éprouvées, des exemples concrets et des outils personnalisés, immédiatement mobilisables dans son activité quotidienne. L'objectif est simple : faire de l'IA un véritable levier de performance, d'innovation et de création de valeur au service du cabinet et de ses clients.</p>
+                        <p style="margin:0">À l'issue de cette journée, chaque participant repartira avec une vision claire des opportunités offertes par l'intelligence artificielle, des méthodes éprouvées, des exemples concrets et des outils personnalisés, immédiatement mobilisables dans son activité quotidienne. L'objectif est simple : faire de l'IA un véritable levier de performance, d'innovation et de création de valeur au service du cabinet et de ses clients.</p>
                         <p style="margin:0">Parce que l'avenir de la profession ne se résume pas à l'automatisation, mais repose plus que jamais sur la capacité à transformer les données en analyses, les analyses en décisions et les décisions en accompagnement à forte valeur ajoutée, ce séminaire se veut résolument tourné vers l'action.</p>
                     </div>
                 </div>
@@ -81,74 +91,51 @@
         </div>
     </section>
 
+    {% macro vtimeline(slots, color, closing) %}
+        <div class="tour-tl">
+            {% for slot in slots %}
+                <div class="tour-tl-item{{ slot.pause ? ' tour-pause' }}" style="--c:{{ color }}"><span class="tour-time">{{ slot.time }}</span><span class="tour-label">{{ slot.label }}</span></div>
+            {% endfor %}
+            <div class="tour-tl-sep"><span>TOUS ENSEMBLE</span></div>
+            {% for slot in closing %}
+                <div class="tour-tl-item tour-common{{ loop.last ? ' tour-last' }}" style="--c:{{ color }}"><span class="tour-time">{{ slot.time }}</span><span class="tour-label">{{ slot.label }}</span></div>
+            {% endfor %}
+        </div>
+    {% endmacro %}
+
     <section id="programme" style="max-width:1180px;margin:0 auto;padding:92px 28px 0">
-        <span style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:0.24em;color:#8A7A66;font-weight:600">PROGRAMME</span>
-        <h2 style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:32px;color:#1E6685;margin:12px 0 30px">Deux jours en présentiel</h2>
-        <div class="sc-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch">
-            <div style="border:1px solid #E4D8C6;border-radius:4px;background:#fff;overflow:hidden;display:flex;flex-direction:column">
-                <div style="background:#1E6685;color:#fff;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px">
-                    <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px;letter-spacing:0.1em">JOUR 1 - JEUDI 26 NOVEMBRE</span>
-                </div>
-                <div style="padding:30px 30px 34px;flex:1">
-                    {% for slot in day1 %}
-                        <div style="display:grid;grid-template-columns:16px 1fr;gap:20px;position:relative">
-                            <div style="display:flex;flex-direction:column;align-items:center">
-                                <span style="width:11px;height:11px;border-radius:50%;background:#1E6685;margin-top:5px;flex:none"></span>
-                                <span style="width:1px;flex:1;background:#DDE7EB;margin:6px 0"></span>
-                            </div>
-                            <div style="padding-bottom:26px;display:flex;flex-direction:column;gap:6px">
-                                <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:13.5px;letter-spacing:0.05em;color:#1E6685">{{ slot.time }}</span>
-                                <span style="font-size:15.5px;line-height:1.5;color:#2E2E2E">{{ slot.label }}</span>
-                                <span style="font-size:10.5px;letter-spacing:0.16em;color:#A79B87">{{ slot.tag }}</span>
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
-            </div>
-            <div style="border:1px solid #E4D8C6;border-radius:4px;background:#fff;overflow:hidden;display:flex;flex-direction:column">
-                <div style="background:#123C4F;color:#fff;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px">
-                    <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px;letter-spacing:0.1em">JOUR 2 - VENDREDI 27 NOVEMBRE</span>
-                </div>
-                <div style="padding:30px 30px 34px;flex:1">
-                    {% for slot in day2 %}
-                        <div style="display:grid;grid-template-columns:16px 1fr;gap:20px;position:relative">
-                            <div style="display:flex;flex-direction:column;align-items:center">
-                                <span style="width:11px;height:11px;border-radius:50%;background:#123C4F;margin-top:5px;flex:none"></span>
-                                <span style="width:1px;flex:1;background:#DDE7EB;margin:6px 0"></span>
-                            </div>
-                            <div style="padding-bottom:26px;display:flex;flex-direction:column;gap:6px">
-                                <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:13.5px;letter-spacing:0.05em;color:#123C4F">{{ slot.time }}</span>
-                                <span style="font-size:15.5px;line-height:1.5;color:#2E2E2E">{{ slot.label }}</span>
-                                <span style="font-size:10.5px;letter-spacing:0.16em;color:#A79B87">{{ slot.tag }}</span>
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
+        <span class="tour-kicker">PROGRAMME</span>
+        <h2 class="tour-h2">Une journée en présentiel</h2>
+
+        <div class="tour-block">
+            <div class="tour-block-head" style="background:#1E6685"><span>MATINÉE COMMUNE</span><span class="tour-sub">Tous les participants</span></div>
+            <div class="tour-htl">
+                {% for slot in programme.morning %}
+                    <div class="tour-htl-item{{ slot.pause ? ' tour-pause' }}" style="--c:#1E6685"><span class="tour-time">{{ slot.time }}</span><span class="tour-label">{{ slot.label }}</span></div>
+                {% endfor %}
             </div>
         </div>
-        <p style="font-size:13px;line-height:1.6;color:#6B6B6B;margin-top:20px">Programme susceptible de modification.</p>
-    </section>
 
-    <section id="lieu" style="max-width:1180px;margin:0 auto;padding:92px 28px 0">
-        <span style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:0.24em;color:#8A7A66;font-weight:600">LE LIEU</span>
-        <h2 style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:32px;color:#1E6685;margin:12px 0 30px">Comet Bercy</h2>
-        <div class="sc-grid" style="display:grid;grid-template-columns:1.35fr 1fr;gap:20px">
-            {# Photo 11 de la galerie du lieu et photo de l'accueil envoyée par Marion BROYER. #}
-            <img src="/images/sites/coop_ia_tour/venue-comet-bercy-11.jpg" alt="Salle de formation du Comet Bercy" style="width:100%;height:420px;object-fit:cover;border-radius:4px">
-            <div style="display:flex;flex-direction:column;gap:20px">
-                <img src="/images/sites/coop_ia_tour/venue-comet-bercy-accueil.jpg" alt="Espace d'accueil du Comet Bercy" style="width:100%;height:200px;object-fit:cover;border-radius:4px">
-                <div style="flex:1;background:#F6F0E8;border-radius:4px;padding:26px 28px;display:flex;flex-direction:column;gap:14px">
-                    <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:16px;color:#1E6685">Comet Bercy</span>
-                    <span style="font-size:15px;line-height:1.6;color:#3A3A3A">40 avenue des Terroirs de France, 75012 Paris</span>
-                    <a href="https://www.comet-meetings.com/lieux/comet-bercy" target="_blank" rel="noopener" style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px">Voir le lieu →</a>
-                </div>
+        <div class="tour-split"><span>APRÈS-MIDI · DEUX FORMATEURS, DEUX GROUPES EN PARALLÈLE</span></div>
+
+        <div class="sc-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch">
+            <div class="tour-block" style="display:flex;flex-direction:column">
+                <div class="tour-block-head" style="background:#1E6685"><span>GROUPE NIVEAU 1 - IA BOOSTER</span><span class="tour-sub">Découvrir et appliquer</span></div>
+                {{ _self.vtimeline(programme.booster, '#1E6685', programme.closing) }}
+            </div>
+            <div class="tour-block" style="display:flex;flex-direction:column">
+                <div class="tour-block-head" style="background:#123C4F"><span>GROUPE NIVEAU 2 - IA PERFORMER</span><span class="tour-sub">Concevoir ses outils</span></div>
+                {{ _self.vtimeline(programme.performer, '#123C4F', programme.closing) }}
             </div>
         </div>
     </section>
 
     <section id="inscription" style="max-width:1180px;margin:0 auto;padding:92px 28px 0">
         <span style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:0.24em;color:#8A7A66;font-weight:600">TARIFS</span>
-        <h2 style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:32px;color:#1E6685;margin:12px 0 8px">Choisissez votre forfait</h2>
+        <h2 class="tour-h2" style="margin-bottom:26px">Choisissez votre forfait</h2>
+        {% if selectedSession and registration_open %}
+            <p style="margin:-10px 0 22px;font-size:15px;color:#3A3A3A">Session choisie : <strong>{{ iatour_session_label(selectedSession) }}</strong>. Vous pourrez en changer dans le questionnaire.</p>
+        {% endif %}
         <div class="sc-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch">
             {% for code, fare in fares %}
                 <div class="sc-fare-card" style="border:1px solid #E4D8C6;border-radius:4px;background:#fff;display:flex;flex-direction:column;overflow:hidden">
@@ -159,15 +146,14 @@
                             <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px;color:#6B6B6B">HT</span>
                         </div>
                         <div style="height:1px;background:#F1E9DC"></div>
-                        {# 15px : "Café d'accueil, pauses et déjeuners" tient alors sur une seule ligne, comme sur la maquette. #}
                         <div style="display:flex;flex-direction:column;gap:14px;font-size:15px;line-height:1.5;color:#3A3A3A">
                             <div style="display:flex;gap:10px"><span style="color:#1E6685">✓</span>Formation en présentiel</div>
-                            <div style="display:flex;gap:10px"><span style="color:#1E6685">✓</span>Licence Claude Teams obligatoire</div>
-                            <div style="display:flex;gap:10px"><span style="color:#1E6685">✓</span>Café d'accueil, pauses et déjeuners</div>
-                            <div style="display:flex;gap:10px"><span style="color:#1E6685">✓</span>Cocktail apéritif du jeudi</div>
+                            <div style="display:flex;gap:10px"><span style="color:#1E6685">✓</span>Licence Claude Teams non incluse</div>
+                            <div style="display:flex;gap:10px"><span style="color:#1E6685">✓</span>Café d'accueil, pauses et déjeuner</div>
+                            <div style="display:flex;gap:10px"><span style="color:#1E6685">✓</span>Cocktail apéritif</div>
                         </div>
                         {% if registration_open %}
-                        <a href="{{ path('iatour_registration_questionnaire', {fare: code}) }}" class="sc-btn-primary" style="margin-top:auto; text-align:center; width:100%;">Choisir ce forfait</a>
+                        <a href="{{ path('iatour_registration_questionnaire', {fare: code, session: selectedSession}) }}" class="sc-btn-primary" style="margin-top:auto; text-align:center; width:100%;">Choisir ce forfait</a>
                         {% else %}
                         <span style="margin-top:auto;text-align:center;width:100%;border:1px solid #E4D8C6;border-radius:999px;padding:13px 26px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px;color:#8A7A66">Inscriptions fermées</span>
                         {% endif %}
@@ -243,13 +229,8 @@
     <section style="background:#1E6685">
         <div style="max-width:1180px;margin:0 auto;padding:46px 28px;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap">
             <div style="display:flex;flex-direction:column;gap:8px;color:#fff">
-                {% if registration_open %}
-                <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:26px">Prêt à nous rejoindre ?</span>
-                <span style="font-size:15px;opacity:0.85">Les 26 et 27 novembre 2026 à Paris, au Comet Bercy.</span>
-                {% else %}
-                <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:26px">L'étape de Paris est reportée en janvier</span>
-                <span style="font-size:15px;opacity:0.85">Les inscriptions en ligne sont fermées.</span>
-                {% endif %}
+                <span style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:26px">{{ registration_open ? 'Prêt à nous rejoindre ?' : 'Les inscriptions sont fermées' }}</span>
+                <span style="font-size:15px;opacity:0.85">{% for code, session in sessions %}{{ session.city }} le {{ session.date|date('j') }} {{ iatour_session_month(code)|split(' ')|first }}{{ loop.last ? ' ' ~ session.date|date('Y') ~ '.' : ', ' }}{% endfor %}</span>
             </div>
             {% if registration_open %}
             <a href="#inscription" style="border:0;cursor:pointer;background:#fff;color:#1E6685;font-family:'Montserrat',sans-serif;font-weight:600;font-size:15px;padding:16px 32px;border-radius:999px;text-decoration:none">Je m'inscris dès maintenant</a>
@@ -261,20 +242,6 @@
 
 <script>
 (function () {
-    var target = new Date("2026-11-26T10:00:00+01:00").getTime();
-    function pad(n) { return String(n).padStart(2, "0"); }
-    function tick() {
-        var diff = Math.max(0, target - Date.now());
-        document.getElementById("cd-days").textContent = Math.floor(diff / 86400000);
-        document.getElementById("cd-hours").textContent = pad(Math.floor(diff / 3600000) % 24);
-        document.getElementById("cd-minutes").textContent = pad(Math.floor(diff / 60000) % 60);
-        document.getElementById("cd-seconds").textContent = pad(Math.floor(diff / 1000) % 60);
-    }
-    if (document.getElementById("cd-days")) {
-        tick();
-        setInterval(tick, 1000);
-    }
-
     var toggle = document.getElementById("edito-toggle");
     var more = document.getElementById("edito-more");
     toggle.addEventListener("click", function () {

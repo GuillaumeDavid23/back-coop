@@ -2,6 +2,8 @@
 
 namespace App\Service\Export;
 
+use App\Site\CoopIATour\Service\SessionCatalog;
+
 /**
  * Rend lisibles les clés/valeurs brutes stockées en JSON (Registration/
  * Participant::answers) et quelques codes internes - utilisé à la fois par
@@ -43,6 +45,8 @@ final class AnswerHumanizer
         'dailyTools' => 'Outils utilisés au quotidien',
         'toolsToBuild' => 'Outils à développer',
         'timeConsumingTasks' => 'Tâches les plus chronophages',
+        // La Coop' IA Tour 2027 : ville choisie (code de SessionCatalog)
+        'session' => 'Session',
     ];
 
     public static function key(string $key): string
@@ -79,7 +83,10 @@ final class AnswerHumanizer
             'tns' => 'Travailleur non salarié',
             'grand_lit' => '1 grand lit',
             'lits_separes' => '2 lits séparés',
-            default => (string) ($value ?? ''),
+            // Villes de La Coop' IA Tour 2027 : « Paris - jeudi 21 janvier 2027 »
+            default => \is_string($value) && null !== SessionCatalog::find($value)
+                ? SessionCatalog::label($value)
+                : (string) ($value ?? ''),
         };
     }
 

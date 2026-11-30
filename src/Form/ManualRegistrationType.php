@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Service\Billing\ManualRegistrationCreator;
 use App\Site\SeminaireIA\Service\FareCatalog as IaFareCatalog;
+use App\Site\CoopIATour\Form\QuestionnaireType as IaTourQuestionnaireType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -55,6 +56,13 @@ final class ManualRegistrationType extends AbstractType
         $details = $builder->get('registration');
 
         $this->configureFare($details, $siteCode, $mode);
+
+        // La Coop' IA Tour 2027 : la ville fixe la session et figure dans le
+        // libellé du forfait, saisie rapide comprise. Côté public, elle se
+        // choisit en tête du questionnaire.
+        if ('coop_ia_tour' === $siteCode && self::MODE_FILL !== $mode) {
+            $details->add('session', ChoiceType::class, ['priority' => 9] + IaTourQuestionnaireType::sessionOptions());
+        }
 
         if (self::MODE_QUICK === $mode) {
             $this->reduceToEssentials($details);
