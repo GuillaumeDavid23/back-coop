@@ -43,9 +43,11 @@ final class SessionCatalog
                 'address' => null,
                 'url' => null,
                 'photo' => '/images/sites/coop_ia_tour/exemple-lieu-strasbourg.jpg',
-                'photoAlt' => "Photo d'exemple, en attendant le lieu de Strasbourg",
+                // Visuel en attendant le lieu, sans étiquette « Photo d'exemple »
+                // (retirée à la demande de Guillaume le 01/12/2026).
+                'photoAlt' => 'Salle de séminaire, en attendant le lieu de Strasbourg',
                 'photoCredit' => null,
-                'exampleTag' => true,
+                'exampleTag' => false,
             ],
             'montpellier' => [
                 'city' => 'Montpellier',
