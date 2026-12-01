@@ -120,15 +120,13 @@ final class RegistrationCrudController extends AbstractSiteScopedCrudController
                 ->setParameter('not_cancelled', RegistrationStatus::CANCELLED);
         }
 
-        // Inscriptions du mode test : visibles (badge TEST) tant que le site est
-        // en mode test, pour suivre ses essais ; masquées ensuite, l'export
-        // reprenant cette liste. Le filtre « Inscription de test » les rappelle.
-        if (!\array_key_exists('test', $searchDto->getAppliedFilters() ?? [])
-            && !($this->siteContext->getCurrentSite()?->isTestMode() ?? false)) {
-            $qb->andWhere(sprintf('%s.test = false', $qb->getRootAliases()[0]));
-        }
-
         return $qb;
+    }
+
+    /** Inscriptions du mode test (badge TEST) : voir AbstractSiteScopedCrudController. */
+    protected function excludeTestData(QueryBuilder $qb): void
+    {
+        $qb->andWhere(sprintf('%s.test = false', $qb->getRootAliases()[0]));
     }
 
     public function configureResponseParameters(KeyValueStore $responseParameters): KeyValueStore

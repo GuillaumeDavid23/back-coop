@@ -9,6 +9,7 @@ use App\Entity\Registration;
 use App\Entity\Site;
 use App\Service\Export\AnswerHumanizer;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  * Recherche globale du BO, façon Stripe : une seule barre qui interroge en
@@ -58,6 +59,7 @@ final class GlobalSearchService
             ->andWhere('r.site = :site')
             ->setParameter('site', $site)
             ->setMaxResults(self::PER_GROUP);
+        $this->excludeTestUnlessTestMode($qb, $site);
 
         // CONCAT pour retrouver "Jean Dupont" comme "Dupont Jean".
         $qb->andWhere($qb->expr()->orX(
@@ -91,7 +93,7 @@ final class GlobalSearchService
 
     private function searchInvoices(Site $site, string $term): array
     {
-        $invoices = $this->em->createQueryBuilder()
+        $qb = $this->em->createQueryBuilder()
             ->select('i', 'r')
             ->from(Invoice::class, 'i')
             ->innerJoin('i.registration', 'r')
@@ -99,9 +101,9 @@ final class GlobalSearchService
             ->andWhere('LOWER(i.number) LIKE :like')
             ->setParameter('site', $site)
             ->setParameter('like', '%'.mb_strtolower($term).'%')
-            ->setMaxResults(self::PER_GROUP)
-            ->getQuery()
-            ->getResult();
+            ->setMaxResults(self::PER_GROUP);
+        $this->excludeTestUnlessTestMode($qb, $site);
+        $invoices = $qb->getQuery()->getResult();
 
         $results = [];
         foreach ($invoices as $invoice) {
@@ -125,7 +127,7 @@ final class GlobalSearchService
 
     private function searchCreditNotes(Site $site, string $term): array
     {
-        $creditNotes = $this->em->createQueryBuilder()
+        $qb = $this->em->createQueryBuilder()
             ->select('cn', 'i', 'r')
             ->from(CreditNote::class, 'cn')
             ->innerJoin('cn.invoice', 'i')
@@ -134,9 +136,9 @@ final class GlobalSearchService
             ->andWhere('LOWER(cn.number) LIKE :like')
             ->setParameter('site', $site)
             ->setParameter('like', '%'.mb_strtolower($term).'%')
-            ->setMaxResults(self::PER_GROUP)
-            ->getQuery()
-            ->getResult();
+            ->setMaxResults(self::PER_GROUP);
+        $this->excludeTestUnlessTestMode($qb, $site);
+        $creditNotes = $qb->getQuery()->getResult();
 
         $results = [];
         foreach ($creditNotes as $creditNote) {
@@ -167,7 +169,7 @@ final class GlobalSearchService
         $registration = $this->em->getRepository(Registration::class)
             ->findOneBy(['id' => (int) $term, 'site' => $site]);
 
-        if (null === $registration) {
+        if (null === $registration || ($registration->isTest() && !$site->isTestMode())) {
             return [];
         }
 
@@ -178,5 +180,17 @@ final class GlobalSearchService
             'badge' => AnswerHumanizer::registrationStatus($registration->getStatus()->value),
             'entityId' => (int) $registration->getId(),
         ]];
+    }
+
+    /**
+     * Données du mode test (inscription, facture, avoir) : visibles tant que le
+     * site est en mode test, invisibles dès qu'il est décoché. L'alias « r »
+     * désigne l'inscription dans chaque requête.
+     */
+    private function excludeTestUnlessTestMode(QueryBuilder $qb, Site $site): void
+    {
+        if (!$site->isTestMode()) {
+            $qb->andWhere('r.test = false');
+        }
     }
 }

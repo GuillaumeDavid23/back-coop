@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Payment;
+use Doctrine\ORM\QueryBuilder;
 use App\Entity\PaymentStatus;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -57,5 +58,11 @@ final class PaymentCrudController extends AbstractSiteScopedCrudController
         yield TextField::new('stripePaymentIntentId', 'Stripe PaymentIntent')->hideOnIndex();
         yield DateTimeField::new('paidAt', 'Payé le');
         yield DateTimeField::new('createdAt')->hideOnForm();
+    }
+
+    protected function excludeTestData(QueryBuilder $qb): void
+    {
+        $qb->innerJoin(sprintf('%s.registration', $qb->getRootAliases()[0]), 'test_reg')
+            ->andWhere('test_reg.test = false');
     }
 }

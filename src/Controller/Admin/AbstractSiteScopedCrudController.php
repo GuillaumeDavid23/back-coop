@@ -43,6 +43,13 @@ abstract class AbstractSiteScopedCrudController extends AbstractCrudController
         if ($site !== null) {
             $this->denyAccessUnlessGranted('SITE_ACCESS', $site);
             $this->applySiteFilter($qb, $site);
+
+            // Données du mode test : visibles tant que le site est en mode
+            // test, invisibles dès qu'il est décoché (le filtre « Inscription
+            // de test » de la liste des inscriptions reste le seul rappel).
+            if (!$site->isTestMode() && !\array_key_exists('test', $searchDto->getAppliedFilters() ?? [])) {
+                $this->excludeTestData($qb);
+            }
         } else {
             // Pas de site sélectionné : on ne montre jamais de données par
             // défaut, on force explicitement une condition toujours fausse.
@@ -64,6 +71,12 @@ abstract class AbstractSiteScopedCrudController extends AbstractCrudController
         $qb->andWhere(sprintf('%s.site = :scoped_site', $rootAlias))
             ->setParameter('scoped_site', $site);
     }
+
+    /**
+     * Écarte les lignes rattachées à une inscription de test
+     * (Registration::test). Chaque entité y accède par son propre chemin.
+     */
+    abstract protected function excludeTestData(QueryBuilder $qb): void;
 
     /**
      * Aucune de ces pages n'a de sens sans site sélectionné : la liste serait

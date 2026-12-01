@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\CreditNote;
+use Doctrine\ORM\QueryBuilder;
 use App\Repository\CreditNoteRepository;
 use App\Service\Billing\BillingDocumentProvider;
 use App\Service\Export\PdfZipDownloader;
@@ -100,7 +101,8 @@ final class CreditNoteCrudController extends AbstractSiteScopedCrudController
 
         $creditNotes = array_filter(
             array_map(fn ($id) => $this->creditNotes->find($id), $batchActionDto->getEntityIds()),
-            fn (?CreditNote $creditNote) => $creditNote !== null && $creditNote->getSite()->getId() === $site->getId(),
+            fn (?CreditNote $creditNote) => $creditNote !== null && $creditNote->getSite()->getId() === $site->getId()
+                && ($site->isTestMode() || !$creditNote->getInvoice()->getRegistration()->isTest()),
         );
 
         return $this->downloadAsZip($creditNotes, $site->getCode());
@@ -115,7 +117,13 @@ final class CreditNoteCrudController extends AbstractSiteScopedCrudController
         }
         $this->denyAccessUnlessGranted('SITE_ACCESS', $site);
 
-        return $this->downloadAsZip($this->creditNotes->findBy(['site' => $site], ['issuedAt' => 'DESC']), $site->getCode());
+        // Avoirs de test : hors du ZIP dès que le site n'est plus en mode test.
+        $creditNotes = array_filter(
+            $this->creditNotes->findBy(['site' => $site], ['issuedAt' => 'DESC']),
+            static fn (CreditNote $creditNote) => $site->isTestMode() || !$creditNote->getInvoice()->getRegistration()->isTest(),
+        );
+
+        return $this->downloadAsZip($creditNotes, $site->getCode());
     }
 
     /** @param iterable<CreditNote> $creditNotes */
@@ -150,5 +158,12 @@ final class CreditNoteCrudController extends AbstractSiteScopedCrudController
         yield MoneyField::new('amount', 'Montant')->setCurrency('EUR')->setStoredAsCents(false);
         yield TextareaField::new('reason', 'Motif');
         yield DateTimeField::new('issuedAt', 'Émis le');
+    }
+
+    protected function excludeTestData(QueryBuilder $qb): void
+    {
+        $qb->innerJoin(sprintf('%s.invoice', $qb->getRootAliases()[0]), 'test_inv')
+            ->innerJoin('test_inv.registration', 'test_reg')
+            ->andWhere('test_reg.test = false');
     }
 }

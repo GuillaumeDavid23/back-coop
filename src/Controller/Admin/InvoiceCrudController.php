@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Invoice;
+use Doctrine\ORM\QueryBuilder;
 use App\Repository\InvoiceRepository;
 use App\Service\Billing\BillingDocumentProvider;
 use App\Service\Billing\RegistrationCancellationService;
@@ -150,7 +151,13 @@ final class InvoiceCrudController extends AbstractSiteScopedCrudController
         }
         $this->denyAccessUnlessGranted('SITE_ACCESS', $site);
 
-        return $this->downloadAsZip($this->invoices->findBy(['site' => $site], ['issuedAt' => 'DESC']), $site->getCode());
+        // Factures de test : hors du ZIP dès que le site n'est plus en mode test.
+        $invoices = array_filter(
+            $this->invoices->findBy(['site' => $site], ['issuedAt' => 'DESC']),
+            static fn (Invoice $invoice) => $site->isTestMode() || !$invoice->getRegistration()->isTest(),
+        );
+
+        return $this->downloadAsZip($invoices, $site->getCode());
     }
 
     #[AdminRoute]
@@ -164,7 +171,8 @@ final class InvoiceCrudController extends AbstractSiteScopedCrudController
 
         $invoices = array_filter(
             array_map(fn ($id) => $this->invoices->find($id), $batchActionDto->getEntityIds()),
-            fn (?Invoice $invoice) => $invoice !== null && $invoice->getSite()->getId() === $site->getId(),
+            fn (?Invoice $invoice) => $invoice !== null && $invoice->getSite()->getId() === $site->getId()
+                && ($site->isTestMode() || !$invoice->getRegistration()->isTest()),
         );
 
         return $this->downloadAsZip($invoices, $site->getCode());
@@ -214,5 +222,11 @@ final class InvoiceCrudController extends AbstractSiteScopedCrudController
             ->renderAsHtml()
             ->setSortable(false);
         yield TextField::new('pdfPath', 'PDF')->hideOnIndex();
+    }
+
+    protected function excludeTestData(QueryBuilder $qb): void
+    {
+        $qb->innerJoin(sprintf('%s.registration', $qb->getRootAliases()[0]), 'test_reg')
+            ->andWhere('test_reg.test = false');
     }
 }

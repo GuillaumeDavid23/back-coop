@@ -59,4 +59,10 @@ final class ParticipantCrudController extends AbstractSiteScopedCrudController
             ->andWhere('reg.site = :scoped_site')
             ->setParameter('scoped_site', $site);
     }
+
+    /** L'inscription est déjà jointe (alias « reg ») par applySiteFilter. */
+    protected function excludeTestData(QueryBuilder $qb): void
+    {
+        $qb->andWhere('reg.test = false');
+    }
 }
