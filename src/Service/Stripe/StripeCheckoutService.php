@@ -3,6 +3,7 @@
 namespace App\Service\Stripe;
 
 use App\Entity\Registration;
+use App\Site\CoopIATour\Service\SessionCatalog;
 use Psr\Log\LoggerInterface;
 use Stripe\Checkout\Session;
 use Stripe\Exception\ApiErrorException;
@@ -73,9 +74,7 @@ final class StripeCheckoutService
                 'price_data' => [
                     'currency' => 'eur',
                     'unit_amount' => $amountInCents,
-                    'product_data' => [
-                        'name' => sprintf('%s - %s', $site->getName(), $registration->getFareLabel()),
-                    ],
+                    'product_data' => $this->productData($site->getName(), $registration->getFareLabel()),
                 ],
             ]],
             'metadata' => [
@@ -132,5 +131,23 @@ final class StripeCheckoutService
             ]);
             throw $e;
         }
+    }
+
+    /**
+     * « La Coop' IA Tour - Non coopérateur - Montpellier » avec la date en
+     * description, que Stripe affiche sur sa propre ligne sous le libellé
+     * (forfait au format SessionCatalog::fareLabel()). Les autres forfaits
+     * restent sur une seule ligne.
+     *
+     * @return array{name: string, description?: string}
+     */
+    private function productData(string $siteName, string $fareLabel): array
+    {
+        $parts = explode(SessionCatalog::DATE_SEPARATOR, $fareLabel, 2);
+        if (2 !== \count($parts)) {
+            return ['name' => sprintf('%s - %s', $siteName, $fareLabel)];
+        }
+
+        return ['name' => sprintf('%s - %s', $siteName, $parts[0]), 'description' => $parts[1]];
     }
 }

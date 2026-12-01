@@ -104,7 +104,7 @@ final class ManualRegistrationCreatorTest extends TestCase
 
         $registration = $this->creator()->create($this->site('coop_ia_tour'), self::IDENTITY + ['fare' => 'cooperateur', 'session' => 'strasbourg'], [], 'admin@example.test');
 
-        self::assertSame('Coopérateur - Strasbourg, jeudi 28 janvier 2027', $registration->getFareLabel());
+        self::assertSame('Coopérateur - Strasbourg · Jeudi 28 janvier 2027', $registration->getFareLabel());
         self::assertSame('290.00', $registration->getAmountExclTax());
         self::assertSame('strasbourg', $registration->getAnswers()['session']);
     }

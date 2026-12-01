@@ -79,7 +79,14 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Inscription - {{ invoice.site.name }} ({{ invoice.registration.fareLabel }})</td>
+                        {% set fareLabel = invoice.registration.fareLabel %}
+                        {% if ' · ' in fareLabel and ' - ' in fareLabel %}
+                            {# Coop' IA Tour : « (Non coopérateur) Montpellier · Jeudi 4 février 2027 » (SessionCatalog::fareLabel). #}
+                            {% set fareParts = fareLabel|split(' - ', 2) %}
+                            <td>Inscription - {{ invoice.site.name }} ({{ fareParts[0] }}) {{ fareParts[1] }}</td>
+                        {% else %}
+                            <td>Inscription - {{ invoice.site.name }} ({{ fareLabel }})</td>
+                        {% endif %}
                         <td>{{ invoice.amountExclTax|number_format(2, ',', ' ') }} €</td>
                         <td>1</td>
                         <td>{{ invoice.amountExclTax|number_format(2, ',', ' ') }} €</td>

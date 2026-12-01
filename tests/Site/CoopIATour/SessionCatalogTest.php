@@ -18,7 +18,7 @@ final class SessionCatalogTest extends TestCase
 
     public function testFareLabelNamesCityAndDate(): void
     {
-        self::assertSame('ANECS / CJEC - Montpellier, jeudi 4 février 2027', SessionCatalog::fareLabel('ANECS / CJEC', 'montpellier'));
+        self::assertSame('ANECS / CJEC - Montpellier · Jeudi 4 février 2027', SessionCatalog::fareLabel('ANECS / CJEC', 'montpellier'));
     }
 
     public function testUnknownSession(): void

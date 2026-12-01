@@ -94,6 +94,9 @@ final class SessionCatalog
         return self::MONTHS[(int) $date->format('n') - 1].' '.$date->format('Y');
     }
 
+    /** Sépare la ville de la date dans fareLabel(). */
+    public const string DATE_SEPARATOR = ' · ';
+
     /** « jeudi 21 janvier 2027 » */
     public static function longDate(string $code): string
     {
@@ -110,10 +113,13 @@ final class SessionCatalog
      * Libellé du forfait figé dans l'inscription, avec la ville et la date :
      * c'est lui que reprennent Stripe, la facture, l'avoir et les mails, et
      * sur lequel filtre la liste du BO (« Forfait » contient « Paris »).
+     * « Non coopérateur - Montpellier · Jeudi 4 février 2027 » (format
+     * demandé par Marion BROYER le 01/12/2026) ; Stripe affiche la date sous
+     * le libellé, à partir de DATE_SEPARATOR.
      */
     public static function fareLabel(string $fareLabel, string $code): string
     {
-        return sprintf('%s - %s, %s', $fareLabel, self::all()[$code]['city'], self::longDate($code));
+        return sprintf('%s - %s%s%s', $fareLabel, self::all()[$code]['city'], self::DATE_SEPARATOR, ucfirst(self::longDate($code)));
     }
 
     /** @return array<string, string> libellé => code, pour le choix du questionnaire */
