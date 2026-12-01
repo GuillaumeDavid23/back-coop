@@ -100,7 +100,18 @@ final class RegistrationConfirmationMailer
                 'pfe_ca_b16586ec@capture.chaintrust.io',
                 'd.fourrier@clcom.fr',
             ],
+            // Couleurs du site (bleu de La Coop' IA Tour) à la place du rouge CLCOM.
+            'colors' => [
+                'title' => '#1E6685',
+                'link' => '#1E6685',
+            ],
         ],
+    ];
+
+    /** Couleurs CLCOM des gabarits par défaut, gardées par les autres sites. */
+    private const array DEFAULT_COLORS = [
+        'title' => '#b9004b',
+        'link' => '#0056b3',
     ];
 
     public function __construct(
@@ -194,6 +205,7 @@ final class RegistrationConfirmationMailer
             'registration' => $registration,
             'site' => $site,
             'contact' => $contact,
+            'colors' => $overrides['colors'] ?? self::DEFAULT_COLORS,
             // Sans image de signature, les gabarits affichent le nom de l'interlocuteur.
             'has_signature' => is_file($signaturePath),
             'pricing_label' => sprintf(

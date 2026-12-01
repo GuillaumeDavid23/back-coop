@@ -30,7 +30,7 @@
 				margin: 10px 0;
 			}
 			.section-title {
-				color: #b9004b;
+				color: {{ colors.title|default('#b9004b') }};
 				font-weight: bold;
 				font-size: 16px;
 				border-bottom: 1px solid #ddd;
@@ -58,7 +58,7 @@
 				color: #666;
 			}
 			a {
-				color: #0056b3;
+				color: {{ colors.link|default('#0056b3') }};
 			}
 		</style>
 	</head>
