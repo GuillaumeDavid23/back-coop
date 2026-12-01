@@ -10,8 +10,8 @@ namespace App\Site\CoopIATour\Service;
  *
  * Lieu, adresse et lien restent à null tant qu'Hélèna GUINOISEAU ne les a pas
  * transmis : la page affiche alors « Lieu dévoilé prochainement » et « Adresse à
- * venir » (mail de Marion du 30/11/2026). Paris est affiché au jeudi 21 janvier
- * en attendant le choix entre le 19 et le 21.
+ * venir » (mail de Marion du 30/11/2026). Paris : jeudi 21 janvier, confirmé par
+ * Marion le 30/11/2026.
  */
 final class SessionCatalog
 {
@@ -53,11 +53,12 @@ final class SessionCatalog
                 'venue' => null,
                 'address' => null,
                 'url' => null,
-                // Place de la Comédie (mail de Marion du 30/11/2026 : plus de
-                // photo du Crowne Plaza Paris). Licence CC BY 2.0 : crédit affiché.
-                'photo' => '/images/sites/coop_ia_tour/montpellier-place-de-la-comedie.jpg',
-                'photoAlt' => 'Place de la Comédie à Montpellier',
-                'photoCredit' => 'Photo : Jorge Franganillo, CC BY 2.0',
+                // Château d'eau du Peyrou (SMS de Marion du 30/11/2026 : la place
+                // de la Comédie ne lui plaisait pas). Wikimedia Commons, licence
+                // CC BY-SA 4.0 : crédit affiché.
+                'photo' => '/images/sites/coop_ia_tour/montpellier-peyrou.jpg',
+                'photoAlt' => "Château d'eau du Peyrou à Montpellier",
+                'photoCredit' => 'Photo : Christian Ferrer, CC BY-SA 4.0',
                 'exampleTag' => false,
             ],
         ];
