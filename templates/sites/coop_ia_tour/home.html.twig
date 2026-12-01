@@ -4,19 +4,14 @@
 {% set registration_open = iatour_registration_open() %}
 <div>
 
-    {# Bandeaux de l'agence (mails de Marion BROYER du 03/11/2026). En attendant
-       les bannières 2027, le rond bleu de l'étape parisienne de novembre est
-       recouvert par celui de la tournée (maquette, version « 3 villes »). #}
+    {# Bannières 2027 du graphiste (reçues le 01/12/2026), rond « Janvier 2027 »
+       compris : plus de rond superposé en HTML. #}
     <section style="background:#FBF9F6">
         <div class="tour-hero">
             <picture>
-                <source media="(max-width: 860px)" srcset="/images/sites/coop_ia_tour/banner_mobile.jpg">
-                <img src="/images/sites/coop_ia_tour/hero-banner.jpg" alt="La Coop' IA Tour by La Coop' des Experts - Paris, Strasbourg, Montpellier 2027" style="display:block;width:100%;height:auto">
+                <source media="(max-width: 860px)" srcset="/images/sites/coop_ia_tour/banner-2027-mobile.jpg">
+                <img src="/images/sites/coop_ia_tour/banner-2027.jpg" alt="La Coop' IA Tour by La Coop' des Experts - Janvier 2027, 3 villes, 3 dates" width="1920" height="614" style="display:block;width:100%;height:auto">
             </picture>
-            <div class="tour-badge" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
-                <span class="tour-badge-l1">3 VILLES</span><span class="tour-badge-l2">2027</span><span class="tour-badge-l3">PARIS · STRASBOURG<br>MONTPELLIER</span>
-            </div>
         </div>
     </section>
 
