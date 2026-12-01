@@ -282,7 +282,9 @@ final class RegistrationConfirmationMailer
 
         $answers = [];
         foreach ($merged as $key => $value) {
-            if (\in_array($key, $skip, true) || null === $value || '' === $value) {
+            // Une question à choix multiples sans case cochée arrive en [] :
+            // sans ce filtre, le mail affichait un libellé suivi de rien.
+            if (\in_array($key, $skip, true) || null === $value || '' === $value || [] === $value) {
                 continue;
             }
             $answers[AnswerHumanizer::key($key)] = AnswerHumanizer::value($value);
