@@ -158,7 +158,12 @@ final class RegistrationController extends AbstractController
             'data' => $data,
             'fare' => $fare,
             'session' => SessionCatalog::find($sessionCode),
-            'sessionLabel' => null !== SessionCatalog::find($sessionCode) ? SessionCatalog::label($sessionCode) : null,
+            // « Paris · Jeudi 21 janvier 2027 », suivi du lieu avec le même séparateur
+            // (retour de Marion du 01/12/2026). Le libellé figé dans l'inscription,
+            // la facture et les mails reste SessionCatalog::label().
+            'sessionLabel' => null !== SessionCatalog::find($sessionCode)
+                ? sprintf('%s · %s', SessionCatalog::find($sessionCode)['city'], ucfirst(SessionCatalog::longDate($sessionCode)))
+                : null,
             'payments_open' => $paymentsOpen,
         ]);
     }
