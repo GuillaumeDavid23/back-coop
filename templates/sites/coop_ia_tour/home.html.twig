@@ -31,9 +31,8 @@
                 {% for code, session in sessions %}
                     <article class="tour-city">
                         <div class="tour-city-photo">
-                            <img class="tour-city-img" src="{{ session.photo }}" alt="{{ session.photoAlt }}" loading="lazy">
+                            <img class="tour-city-img" src="{{ session.photo }}" alt="{{ session.photoAlt }}"{% if session.photoCredit %} title="{{ session.photoCredit }}"{% endif %} loading="lazy">
                             {% if session.exampleTag %}<span class="tour-photo-tag">Photo d'exemple</span>{% endif %}
-                            {% if session.photoCredit %}<span class="tour-photo-credit">{{ session.photoCredit }}</span>{% endif %}
                             <h3 class="tour-city-name">{{ session.city }}</h3>
                         </div>
                         <div class="tour-city-when">
