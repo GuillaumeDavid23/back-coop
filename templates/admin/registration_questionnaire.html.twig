@@ -1,0 +1,24 @@
+{% extends '@EasyAdmin/layout.html.twig' %}
+
+{% block title %}{{ page_title }} - CLCOM Events{% endblock %}
+
+{% block content_title %}{{ page_title }}{% endblock %}
+
+{% block body_class 'ea-edit' %}
+
+{% block main %}
+    {% form_theme form '@EasyAdmin/crud/form_theme.html.twig' %}
+
+    <div style="max-width: 720px;">
+        <p class="text-muted">{{ page_intro }}</p>
+
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_widget(form) }}
+
+            <div style="margin-top: 20px; display: flex; gap: 10px; align-items: center;">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a href="{{ back_url }}" class="btn btn-secondary">Annuler</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

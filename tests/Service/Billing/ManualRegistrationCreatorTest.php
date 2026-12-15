@@ -131,6 +131,51 @@ final class ManualRegistrationCreatorTest extends TestCase
         self::assertTrue($complete->isValid(), (string) $complete->getErrors(true));
     }
 
+    public function testQuestionnaireCanBeCorrectedWithoutTouchingTheRestOfTheRegistration(): void
+    {
+        $creator = $this->creator();
+        $registration = $creator->create($this->site('coop_ia_tour'), self::IDENTITY + [
+            'fare' => array_key_first(\App\Site\CoopIATour\Service\FareCatalog::all()),
+            'session' => 'paris',
+            'motivation' => 'Monter en compétence',
+            'cocktailAttendance' => 'oui',
+        ], [
+            'aiLevel' => 'Jamais utilisé',
+            'paidSubscription' => 'Oui',
+            'paidSubscriptionTools' => ['ChatGPT'],
+        ], 'admin@example.test');
+        $amount = $registration->getAmountInclTax();
+
+        self::assertTrue($creator->canEditQuestionnaire($registration));
+
+        $form = $this->factory()->create(\App\Site\CoopIATour\Form\QuestionnaireType::class, $registration->getAnswers());
+        self::assertSame('Jamais utilisé', $form->get('aiLevel')->getData());
+
+        $creator->updateQuestionnaire($registration, [
+            'aiLevel' => "J'utilise ponctuellement",
+            'paidSubscription' => 'Non',
+            'paidSubscriptionTools' => [],
+        ], 'admin@example.test');
+
+        $answers = $registration->getAnswers();
+        self::assertSame("J'utilise ponctuellement", $answers['aiLevel']);
+        self::assertSame('Non', $answers['paidSubscription']);
+        self::assertArrayNotHasKey('paidSubscriptionTools', $answers);
+        self::assertSame('paris', $answers['session']);
+        self::assertSame('Monter en compétence', $answers['motivation']);
+        self::assertSame($amount, $registration->getAmountInclTax());
+    }
+
+    public function testQuickRegistrationIsCompletedBeforeItsQuestionnaireCanBeEdited(): void
+    {
+        $creator = $this->creator();
+        $quick = $creator->create($this->site('seminaire_ia'), self::IDENTITY + ['fare' => 'sans_heb', 'statut' => 'cooperateur'], [], 'admin@example.test');
+        self::assertFalse($creator->canEditQuestionnaire($quick));
+
+        $cac = $creator->create($this->site('seminaire_cac'), self::IDENTITY + ['fare' => 'cooperateur', 'motivation' => 'x'], [], 'admin@example.test');
+        self::assertFalse($creator->canEditQuestionnaire($cac), 'Le séminaire CAC n\'a pas de questionnaire.');
+    }
+
     private function creator(): ManualRegistrationCreator
     {
         return new ManualRegistrationCreator($this->createStub(EntityManagerInterface::class), new NullLogger());

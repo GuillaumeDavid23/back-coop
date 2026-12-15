@@ -105,6 +105,40 @@ final class ManualRegistrationCreator
     }
 
     /**
+     * Réponses du questionnaire à corriger après coup (un participant dont un
+     * collaborateur a rempli le questionnaire à sa place). Une inscription
+     * rapide passe d'abord par « Compléter le formulaire ».
+     */
+    public function canEditQuestionnaire(Registration $registration): bool
+    {
+        return RegistrationStatus::CANCELLED !== $registration->getStatus()
+            && !$registration->isFormIncomplete()
+            && null !== (self::formsFor($registration->getSite()->getCode())['questionnaire'] ?? null);
+    }
+
+    /**
+     * Remplace les réponses du questionnaire, sans toucher au reste de
+     * l'inscription (ville, formule, montants, participants). Une réponse
+     * vidée, comme des cases toutes décochées, disparaît des réponses.
+     *
+     * @param array<string, mixed> $questionnaire
+     */
+    public function updateQuestionnaire(Registration $registration, array $questionnaire, string $updatedBy): void
+    {
+        $registration->setAnswers(self::withoutEmpty([
+            ...$registration->getAnswers(),
+            ...$questionnaire,
+        ]));
+        $registration->touch();
+        $this->em->flush();
+
+        $this->logger->info('registration.questionnaire.updated', [
+            'registration_id' => $registration->getId(),
+            'updated_by' => $updatedBy,
+        ]);
+    }
+
+    /**
      * @param array<string, mixed> $data          champs du formulaire d'inscription du site
      * @param array<string, mixed> $questionnaire réponses au questionnaire, vide en inscription rapide
      */

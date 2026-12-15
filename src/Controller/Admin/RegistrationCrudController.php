@@ -223,6 +223,10 @@ final class RegistrationCrudController extends AbstractSiteScopedCrudController
             ->linkToCrudAction('completeRegistration')
             ->displayIf(fn (Registration $registration) => $this->manualCreator->canComplete($registration));
 
+        $editQuestionnaire = Action::new('editQuestionnaire', 'Modifier le questionnaire', 'fa fa-list-check')
+            ->linkToCrudAction('editQuestionnaire')
+            ->displayIf(fn (Registration $registration) => $this->manualCreator->canEditQuestionnaire($registration));
+
         return $actions
             // Le statut ne change que via le webhook Stripe, le constat manuel ou la
             // désinscription contrôlée (voir RegistrationCancellationService) - jamais
@@ -235,6 +239,8 @@ final class RegistrationCrudController extends AbstractSiteScopedCrudController
             ->add(Crud::PAGE_INDEX, $newQuickRegistration)
             ->add(Crud::PAGE_INDEX, $completeRegistration)
             ->add(Crud::PAGE_DETAIL, $completeRegistration)
+            ->add(Crud::PAGE_INDEX, $editQuestionnaire)
+            ->add(Crud::PAGE_DETAIL, $editQuestionnaire)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->add(Crud::PAGE_INDEX, $downloadInvoice)
             ->add(Crud::PAGE_INDEX, $downloadCreditNote)
@@ -589,6 +595,53 @@ final class RegistrationCrudController extends AbstractSiteScopedCrudController
             'display_rules' => ManualRegistrationCreator::displayRules($siteCode),
             'current_fare' => $registration->getFareCode(),
             'current_statut' => $registration->getAnswers()['statut'] ?? '',
+        ]);
+    }
+
+    /**
+     * Corrige les réponses du questionnaire d'une inscription déjà complète,
+     * avec les questions du formulaire public. La ville n'y figure pas : elle
+     * est reprise dans le libellé du forfait et la facture.
+     */
+    #[AdminRoute]
+    public function editQuestionnaire(AdminContext $context): Response
+    {
+        /** @var Registration $registration */
+        $registration = $context->getEntity()->getInstance();
+        $this->denyAccessUnlessGranted('SITE_ACCESS', $registration->getSite());
+
+        $detailUrl = $this->adminUrlGenerator
+            ->setController(self::class)
+            ->setAction(Action::DETAIL)
+            ->setEntityId($registration->getId())
+            ->generateUrl();
+
+        if (!$this->manualCreator->canEditQuestionnaire($registration)) {
+            $this->addFlash('warning', "Le questionnaire de cette inscription n'est pas modifiable.");
+
+            return $this->redirect($detailUrl);
+        }
+
+        $questionnaireType = ManualRegistrationCreator::formsFor($registration->getSite()->getCode())['questionnaire'];
+        $form = $this->createForm($questionnaireType, $registration->getAnswers());
+        $form->handleRequest($context->getRequest());
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->manualCreator->updateQuestionnaire(
+                $registration,
+                $form->getData() ?? [],
+                $this->getUser()?->getUserIdentifier() ?? 'inconnu',
+            );
+            $this->addFlash('success', 'Questionnaire modifié.');
+
+            return $this->redirect($detailUrl);
+        }
+
+        return $this->render('admin/registration_questionnaire.html.twig', [
+            'form' => $form,
+            'page_title' => sprintf('Questionnaire de l\'inscription #%d', $registration->getId()),
+            'page_intro' => sprintf('%s - %s', $registration->getParticipantsFullNames(), $registration->getFareLabel()),
+            'back_url' => $detailUrl,
         ]);
     }
 
