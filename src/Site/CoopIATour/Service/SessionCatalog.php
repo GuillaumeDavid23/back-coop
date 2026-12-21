@@ -39,13 +39,14 @@ final class SessionCatalog
             'strasbourg' => [
                 'city' => 'Strasbourg',
                 'date' => '2027-01-28',
-                // Lieu transmis par Hélèna GUINOISEAU le 18/12/2026, adresse et
-                // photo tirées du site de l'hôtel.
+                // Lieu transmis par Hélèna GUINOISEAU le 18/12/2026, adresse
+                // tirée du site de l'hôtel. Photo de la cour envoyée par Hélèna
+                // le 21/12/2026, recadrée en 16/10 comme la carte.
                 'venue' => 'Hôtel Léonor',
                 'address' => "11 rue de la Nuée Bleue\n67000 Strasbourg",
                 'url' => 'https://leonor-hotel.com/fr/',
-                'photo' => '/images/sites/coop_ia_tour/venue-leonor-strasbourg.jpg',
-                'photoAlt' => 'Hôtel Léonor, lieu de la session de Strasbourg',
+                'photo' => '/images/sites/coop_ia_tour/venue-leonor-strasbourg-cour.jpg',
+                'photoAlt' => 'Cour de l\'Hôtel Léonor, lieu de la session de Strasbourg',
                 'photoCredit' => null,
                 'exampleTag' => false,
             ],
