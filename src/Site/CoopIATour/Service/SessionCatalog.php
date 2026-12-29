@@ -53,15 +53,14 @@ final class SessionCatalog
             'montpellier' => [
                 'city' => 'Montpellier',
                 'date' => '2027-02-04',
-                'venue' => null,
-                'address' => null,
-                'url' => null,
-                // Château d'eau du Peyrou (SMS de Marion du 30/11/2026 : la place
-                // de la Comédie ne lui plaisait pas). Wikimedia Commons, licence
-                // CC BY-SA 4.0 : crédit affiché.
-                'photo' => '/images/sites/coop_ia_tour/montpellier-peyrou.jpg',
-                'photoAlt' => "Château d'eau du Peyrou à Montpellier",
-                'photoCredit' => 'Photo : Christian Ferrer, CC BY-SA 4.0',
+                // Lieu et photo transmis par Hélèna GUINOISEAU le 29/12/2026,
+                // photo recadrée en 16/10 comme la carte.
+                'venue' => 'Domaine de Rieucoulon',
+                'address' => "2420 avenue de Toulouse\n34070 Montpellier",
+                'url' => 'https://rieucoulon-evenement.com/',
+                'photo' => '/images/sites/coop_ia_tour/venue-rieucoulon-montpellier.jpg',
+                'photoAlt' => 'Terrasse du Domaine de Rieucoulon, lieu de la session de Montpellier',
+                'photoCredit' => null,
                 'exampleTag' => false,
             ],
         ];
